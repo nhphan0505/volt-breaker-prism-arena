@@ -1,7 +1,6 @@
-// VOLT BREAKER // PRISM ARENA — Multi-Phase Boss Encounter Controller
-// Orchestrates Boss Waves every 5 rounds (Prism Warden, Volt Hydra, Arc Sovereign,
-// Omega Capacitor) with destructible orbiting pylons, sweeping telegraph laser lattices,
-// and graze-dense spiral curtains.
+// VOLT BREAKER // PRISM ARENA — Multi-Phase Boss Titan Catalog & Encounter Controller
+// Orchestrates 4 bespoke Boss Titans every 5 waves (Prism Warden, Volt Hydra, Arc Sovereign,
+// Omega Capacitor) with destructible orbiting shield-pylons, safe-lane beams & spiral volleys.
 
 import {
   angleBetween,
@@ -9,7 +8,81 @@ import {
   rayIntersectsArena,
   wrapAngle,
 } from '../core/arena-physics-and-rng.js';
-import { BOSS_ARCHETYPES } from '../config/waves-and-scoring.js';
+
+export const BOSS_ARCHETYPES = Object.freeze({
+  prism_warden: {
+    id: 'prism_warden',
+    name: 'PRISM WARDEN // MK-I',
+    subtitle: 'TRI-PYLON LASER ARCHITECT',
+    waveNumber: 5,
+    radius: 78,
+    maxHp: 640,
+    pylonCount: 3,
+    pylonHp: 95,
+    pylonOrbitRadius: 140,
+    primaryColor: '#ff2442',
+    accentColor: '#ffd166',
+    coreColor: '#ffe066',
+    score: 6000,
+    beamAttackName: 'PRISM WARDEN SWEEP BEAM',
+    volleyAttackName: 'PRISM WARDEN SPIRAL BARRAGE',
+    deathTip: 'Shatter its orbiting brass pylons to expose the core, and skim its sweep beams for rapid Overdrive.',
+  },
+  volt_hydra: {
+    id: 'volt_hydra',
+    name: 'VOLT HYDRA // MK-II',
+    subtitle: 'TWIN-NODE CAPACITOR BEHEMOTH',
+    waveNumber: 10,
+    radius: 82,
+    maxHp: 920,
+    pylonCount: 4,
+    pylonHp: 115,
+    pylonOrbitRadius: 148,
+    primaryColor: '#ff5a00',
+    accentColor: '#2ef2a8',
+    coreColor: '#ffffff',
+    score: 9000,
+    beamAttackName: 'VOLT HYDRA CROSS-GRID LASER',
+    volleyAttackName: 'VOLT HYDRA ARC VOLLEY',
+    deathTip: 'Read the pulsing crimson cross-grid corridors before they ignite hot.',
+  },
+  arc_sovereign: {
+    id: 'arc_sovereign',
+    name: 'ARC SOVEREIGN // MK-III',
+    subtitle: 'ORBITAL TELEGRAPH DREADNOUGHT',
+    waveNumber: 15,
+    radius: 86,
+    maxHp: 1240,
+    pylonCount: 4,
+    pylonHp: 145,
+    pylonOrbitRadius: 154,
+    primaryColor: '#ff2442',
+    accentColor: '#2ef2d6',
+    coreColor: '#ffd166',
+    score: 12500,
+    beamAttackName: 'ARC SOVEREIGN PRISM LATTICE',
+    volleyAttackName: 'ARC SOVEREIGN NOVA CURTAIN',
+    deathTip: 'Stay near mid-arena during the rotating lattice sweep so you can Phase-Dash across one beam at a time.',
+  },
+  omega_capacitor: {
+    id: 'omega_capacitor',
+    name: 'OMEGA CAPACITOR // MK-IV',
+    subtitle: 'APEX PHOSPHOR OVERLORD',
+    waveNumber: 20,
+    radius: 90,
+    maxHp: 1620,
+    pylonCount: 5,
+    pylonHp: 165,
+    pylonOrbitRadius: 160,
+    primaryColor: '#ff2442',
+    accentColor: '#ffd166',
+    coreColor: '#2ef2d6',
+    score: 18000,
+    beamAttackName: 'OMEGA CAPACITOR APOCALYPSE RAIL',
+    volleyAttackName: 'OMEGA CAPACITOR STORM RING',
+    deathTip: 'Save Overdrive [E] for Phase 3 bullet storms to convert dense fire into gold crystal bursts.',
+  },
+});
 
 let nextBossHazardId = 90000;
 
@@ -27,7 +100,7 @@ export class BossEncounterController {
     const spec = BOSS_ARCHETYPES[bossId] || BOSS_ARCHETYPES.prism_warden;
     const maxHp = Math.round(spec.maxHp * blueprint.hpScale);
     const cx = this.bounds.centerX;
-    const cy = this.bounds.top + 148;
+    const cy = this.bounds.top + 190;
 
     const pylons = [];
     for (let i = 0; i < spec.pylonCount; i++) {
@@ -38,7 +111,7 @@ export class BossEncounterController {
         angle: baseAngle,
         x: cx + Math.cos(baseAngle) * spec.pylonOrbitRadius,
         y: cy + Math.sin(baseAngle) * spec.pylonOrbitRadius,
-        radius: 20,
+        radius: 26,
         hp: Math.round(spec.pylonHp * blueprint.hpScale),
         maxHp: Math.round(spec.pylonHp * blueprint.hpScale),
         alive: true,
@@ -91,7 +164,6 @@ export class BossEncounterController {
     b.orbitAngle += dt * (0.72 + b.phase * 0.28);
     if (b.hitFlash > 0) b.hitFlash = Math.max(0, b.hitFlash - dt);
 
-    // Check phase transitions
     const hpRatio = b.hp / b.maxHp;
     const nextPhase = hpRatio <= 0.34 ? 3 : hpRatio <= 0.67 ? 2 : 1;
     if (nextPhase !== b.phase) {
@@ -101,20 +173,18 @@ export class BossEncounterController {
       b.attackTimer = 1.05 * b.telegraphScale;
       this.setupBeamLattice(b, player);
       fx.spawnShockwave(b.x, b.y, 26, 260, b.spec.accentColor, 0.55, 5);
-      fx.spawnCallout(b.x, b.y - 72, `PHASE ${b.phase} OVERCLOCK!`, '#ffe066', 1.3);
+      fx.spawnCallout(b.x, b.y - 86, `PHASE ${b.phase} OVERCLOCK!`, '#ffd166', 1.3);
       fx.addShake(12);
       audio.playBossPhaseShift();
     }
 
-    // Smooth figure-8 arena patrol keeping readable sightlines
-    const spanX = (this.bounds.right - this.bounds.left) * 0.24;
-    const spanY = 64;
+    const spanX = (this.bounds.right - this.bounds.left) * 0.22;
+    const spanY = 58;
     b.targetX = this.bounds.centerX + Math.sin(b.moveClock * (0.48 + b.phase * 0.1)) * spanX;
-    b.targetY = this.bounds.top + 165 + Math.sin(b.moveClock * 0.96) * spanY;
+    b.targetY = this.bounds.top + 204 + Math.sin(b.moveClock * 0.96) * spanY;
     b.x += (b.targetX - b.x) * clamp(dt * 2.8, 0, 1);
     b.y += (b.targetY - b.y) * clamp(dt * 2.8, 0, 1);
 
-    // Update orbiting destructible armor pylons
     let alivePylons = 0;
     for (let i = 0; i < b.pylons.length; i++) {
       const p = b.pylons[i];
@@ -128,7 +198,6 @@ export class BossEncounterController {
     }
     b.exposedMultiplier = alivePylons === 0 ? 1.45 : 0.82;
 
-    // Attack State Machine: Spiral Curtain -> Telegraph Laser Lattice -> Sweep Beams -> Pylon Nova
     b.attackTimer -= dt;
 
     if (b.attackState === 'spiral') {
@@ -145,8 +214,8 @@ export class BossEncounterController {
             b.y + Math.sin(ang) * (b.radius + 6),
             ang,
             (235 + b.phase * 28) * b.bulletSpeedScale,
-            7.5,
-            a % 2 === 0 ? b.spec.primaryColor : b.spec.accentColor,
+            8.2,
+            '#ff2442',
             b.spec.volleyAttackName,
             b.spec.deathTip
           );
@@ -209,7 +278,7 @@ export class BossEncounterController {
 
   setupBeamLattice(b, player) {
     const beamCount = b.phase === 1 ? 2 : b.phase === 2 ? 3 : 4;
-    const baseAngle = angleBetween(b.x, b.y, player.x, player.y) + 0.32;
+    const baseAngle = angleBetween(b.x, b.y, player.x, player.y) + 0.36;
     b.beams = [];
     for (let i = 0; i < beamCount; i++) {
       const ang = wrapAngle(baseAngle + (i / beamCount) * Math.PI * 2);
@@ -241,8 +310,8 @@ export class BossEncounterController {
           src.y,
           aim + fan[f],
           (250 + b.phase * 25) * b.bulletSpeedScale,
-          7.2,
-          b.spec.accentColor,
+          8.0,
+          '#ff2442',
           b.spec.volleyAttackName,
           b.spec.deathTip
         );
@@ -257,9 +326,9 @@ export class BossEncounterController {
     pylon.hitFlash = 0.1;
     if (pylon.hp <= 0 && pylon.alive) {
       pylon.alive = false;
-      fx.spawnShockwave(pylon.x, pylon.y, 12, 95, '#ffe066', 0.36, 4);
+      fx.spawnShockwave(pylon.x, pylon.y, 12, 95, '#ffd166', 0.36, 4);
       fx.spawnBurst(pylon.x, pylon.y, 26, '#ffb703', 280, 0.45);
-      fx.spawnCallout(pylon.x, pylon.y - 24, 'PYLON SHATTERED +1,500', '#ffe066', 1.15);
+      fx.spawnCallout(pylon.x, pylon.y - 24, 'PYLON SHATTERED +1,500', '#ffd166', 1.15);
       fx.addShake(8);
       audio.playExplosion('large');
       return true;
@@ -277,10 +346,10 @@ export class BossEncounterController {
       b.alive = false;
       b.beams = [];
       for (let i = 0; i < b.pylons.length; i++) b.pylons[i].alive = false;
-      fx.spawnShockwave(b.x, b.y, 22, 320, '#00f3ff', 0.65, 6);
-      fx.spawnShockwave(b.x, b.y, 18, 240, '#ffe066', 0.5, 4);
+      fx.spawnShockwave(b.x, b.y, 22, 320, '#2ef2d6', 0.65, 6);
+      fx.spawnShockwave(b.x, b.y, 18, 240, '#ffd166', 0.5, 4);
       fx.spawnBurst(b.x, b.y, 65, b.spec.primaryColor, 380, 0.8);
-      fx.spawnBurst(b.x, b.y, 40, '#ffe066', 300, 0.65);
+      fx.spawnBurst(b.x, b.y, 40, '#ffd166', 300, 0.65);
       fx.triggerScreenFlash('#ffffff', 0.3);
       fx.addShake(16);
       audio.playBossDefeat();

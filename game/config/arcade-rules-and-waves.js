@@ -1,11 +1,11 @@
-// VOLT BREAKER // PRISM ARENA — Wave Choreography, Enemy Blueprints & Risk Scoring Rules
-// 20 structured escalating waves + infinite Arcade Loop scaling, 6 original enemy classes,
-// 4 multi-phase Boss encounters, and risk-reward Graze / Point-Blank / Tether scoring tables.
+// VOLT BREAKER // PRISM ARENA — Arena Rules, Difficulty Profiles, 20-Wave Catalog & Loop Mutators
+// Defines the 1264x656 single-screen arena geometry, Graze/Overdrive scoring tables, 3 cabinet
+// difficulty profiles, 20 structured waves, endless LOOP_MUTATORS, and Wave-1 onboarding prompts.
 
 export const ARENA_CONFIG = Object.freeze({
-  width: 1248,
-  height: 632,
-  railInset: 30,
+  width: 1264,
+  height: 656,
+  railInset: 26,
   fixedDt: 1 / 60,
   maxFrameDt: 0.05,
   hitStopDuration: 0.25,
@@ -14,31 +14,6 @@ export const ARENA_CONFIG = Object.freeze({
   extraLifeMilestones: [35000, 95000, 180000, 300000, 480000],
   maxLives: 5,
   startingCredits: 2,
-  gridCellSize: 48,
-});
-
-export const PALETTE = Object.freeze({
-  voidBg: '#060912',
-  gridLine: 'rgba(28, 44, 72, 0.42)',
-  gridDot: 'rgba(0, 243, 255, 0.22)',
-  railCyan: '#00f3ff',
-  railDim: '#173b4f',
-  playerCyan: '#00f3ff',
-  playerCore: '#ffffff',
-  playerDash: '#7ff9ff',
-  grazeGold: '#ffb703',
-  grazeBright: '#ffe066',
-  tetherAmber: '#ff9500',
-  tetherBolt: '#fff0a6',
-  threatCrimson: '#ff1e56',
-  threatOrange: '#ff5a00',
-  threatMagenta: '#ff2ec4',
-  threatViolet: '#b44cff',
-  shieldEmerald: '#00ff9d',
-  crystalGold: '#ffd166',
-  telegraphRed: '#ff285a',
-  telegraphGold: '#ffc940',
-  deathRing: '#ff1e56',
 });
 
 export const DIFFICULTY_PROFILES = Object.freeze({
@@ -84,10 +59,10 @@ export const SCORING_RULES = Object.freeze({
   grazeOverdriveCharge: 4.5,
   grazeLaserCharge: 7.5,
   grazeCooldownPerHazard: 0.34,
-  grazeRingRadius: 48,
+  grazeRingRadius: 60,
   playerCoreRadius: 5.5,
-  playerVisualRadius: 17,
-  pointBlankRadius: 155,
+  playerVisualRadius: 22,
+  pointBlankRadius: 170,
   pointBlankMultiplier: 2,
   tetherSnapBasePoints: 800,
   tetherSnapOverdriveCharge: 18,
@@ -105,213 +80,33 @@ export const SCORING_RULES = Object.freeze({
   overdrivePulseDamage: 42,
 });
 
-export const ENEMY_ARCHETYPES = Object.freeze({
-  skitter: {
-    id: 'skitter',
-    name: 'SKITTER DRONE',
-    role: 'Swarm Flanker',
-    shape: 'wedge',
-    radius: 17,
-    hp: 16,
-    speed: 175,
-    score: 220,
-    primaryColor: '#ff7b00',
-    accentColor: '#ffd166',
-    innerColor: '#2a1204',
-    fireInterval: 2.3,
-    telegraphDuration: 0.42,
-    bulletSpeed: 290,
-    crystalCount: 2,
-    attackName: 'SKITTER DART BOLT',
-    collisionName: 'SKITTER DRONE RAM',
-    deathTip: 'Keep moving laterally and blast Skitter formations while grazing their staggered orange bolts.',
+export const LOOP_MUTATORS = Object.freeze([
+  { loop: 1, tag: 'STANDARD', extraGroup: null, telegraphMult: 1.0 },
+  {
+    loop: 2,
+    tag: 'LANCE FLANKS',
+    extraGroup: { delay: 3.2, type: 'charger', count: 2, formation: 'corners_bottom' },
+    telegraphMult: 0.92,
   },
-  charger: {
-    id: 'charger',
-    name: 'LANCE CHARGER',
-    role: 'Rail Sniper',
-    shape: 'spear',
-    radius: 19,
-    hp: 26,
-    speed: 135,
-    dashSpeed: 760,
-    score: 400,
-    primaryColor: '#ff1e56',
-    accentColor: '#ff8fab',
-    innerColor: '#2d0614',
-    lockInterval: 2.9,
-    telegraphDuration: 0.72,
-    chargeDuration: 0.56,
-    crystalCount: 3,
-    attackName: 'CRIMSON LANCE RAIL LUNGE',
-    collisionName: 'LANCE CHARGER IMPALE',
-    deathTip: 'Wait for the dashed crimson lock-on sightline to flash white, then Phase-Dash [SPACE] perpendicular to graze +220!',
+  {
+    loop: 3,
+    tag: 'TESLA STORM',
+    extraGroup: { delay: 2.6, type: 'weaver_pair', count: 1, formation: 'diagonal_span' },
+    telegraphMult: 0.86,
   },
-  weaver: {
-    id: 'weaver',
-    name: 'TETHER WEAVER',
-    role: 'High-Voltage Pylon',
-    shape: 'pylon',
-    radius: 21,
-    hp: 34,
-    speed: 78,
-    score: 480,
-    primaryColor: '#ffb703',
-    accentColor: '#fff0a6',
-    innerColor: '#2d1c03',
-    tetherChargeSec: 0.85,
-    tetherMaxRange: 440,
-    crystalCount: 4,
-    attackName: '400kV PLASMA TETHER WIRE',
-    collisionName: 'TETHER WEAVER PYLON COLLISION',
-    deathTip: 'Phase-Dash [SPACE] directly through the amber 400kV plasma tether to SNAP it and shock-blast both pylons for +800!',
+  {
+    loop: 4,
+    tag: 'OMEGA GAUNTLET',
+    extraGroup: { delay: 4.0, type: 'mine', count: 4, formation: 'quad_corners' },
+    telegraphMult: 0.8,
   },
-  turret: {
-    id: 'turret',
-    name: 'PRISM TURRET',
-    role: 'Tri-Vector Battery',
-    shape: 'hex',
-    radius: 23,
-    hp: 46,
-    speed: 44,
-    score: 540,
-    primaryColor: '#ff4d2e',
-    accentColor: '#ffe066',
-    innerColor: '#260b08',
-    fireInterval: 2.55,
-    telegraphDuration: 0.68,
-    bulletSpeed: 270,
-    volleyCount: 3,
-    spreadAngle: 0.34,
-    crystalCount: 4,
-    attackName: 'PRISM TRI-SPREAD VOLLEY',
-    collisionName: 'PRISM TURRET HULL',
-    deathTip: 'Skim the outer edge of the 3-way gold telegraph lanes to bank rapid Graze stacks, then close in for a 2x Point-Blank kill.',
-  },
-  mine: {
-    id: 'mine',
-    name: 'PULSE MINE',
-    role: 'Radial Capacitor',
-    shape: 'star',
-    radius: 20,
-    hp: 30,
-    speed: 68,
-    score: 420,
-    primaryColor: '#ff2ec4',
-    accentColor: '#ff9ce6',
-    innerColor: '#280722',
-    detonateRange: 175,
-    telegraphDuration: 0.82,
-    burstCount: 8,
-    bulletSpeed: 255,
-    crystalCount: 3,
-    attackName: 'PULSE MINE 8-WAY NOVA BURST',
-    collisionName: 'PULSE MINE DETONATION',
-    deathTip: 'When a magenta warning ring expands, back outside its radius or trigger Overdrive [E] to turn its 8 orbs into gold score crystals.',
-  },
-  splitter: {
-    id: 'splitter',
-    name: 'AEGIS SPLITTER',
-    role: 'Directional Shield',
-    shape: 'rhombus',
-    radius: 22,
-    hp: 54,
-    speed: 102,
-    score: 620,
-    primaryColor: '#ff6b35',
-    accentColor: '#00ff9d',
-    innerColor: '#171c26',
-    shieldArcRad: 1.45,
-    fireInterval: 2.2,
-    telegraphDuration: 0.55,
-    bulletSpeed: 315,
-    crystalCount: 5,
-    attackName: 'AEGIS DEFLECTOR PLASMA',
-    collisionName: 'AEGIS SPLITTER RAM',
-    deathTip: 'Its emerald front arc reflects frontal shots — Phase-Dash behind its unshielded flank to score an instant Close Kill x2!',
-  },
-});
-
-export const BOSS_ARCHETYPES = Object.freeze({
-  prism_warden: {
-    id: 'prism_warden',
-    name: 'PRISM WARDEN // MK-I',
-    subtitle: 'TRI-PYLON LASER ARCHITECT',
-    waveNumber: 5,
-    radius: 54,
-    maxHp: 640,
-    pylonCount: 3,
-    pylonHp: 95,
-    pylonOrbitRadius: 102,
-    primaryColor: '#ff1e56',
-    accentColor: '#ffb703',
-    coreColor: '#ffe066',
-    score: 6000,
-    beamAttackName: 'PRISM WARDEN SWEEP BEAM',
-    volleyAttackName: 'PRISM WARDEN SPIRAL BARRAGE',
-    deathTip: 'Shatter its orbiting gold pylons first to break its laser lattice, and skim its spiral rings to charge Overdrive fast.',
-  },
-  volt_hydra: {
-    id: 'volt_hydra',
-    name: 'VOLT HYDRA // MK-II',
-    subtitle: 'TWIN-NODE CAPACITOR BEHEMOTH',
-    waveNumber: 10,
-    radius: 58,
-    maxHp: 920,
-    pylonCount: 4,
-    pylonHp: 115,
-    pylonOrbitRadius: 112,
-    primaryColor: '#ff5a00',
-    accentColor: '#00ff9d',
-    coreColor: '#ffffff',
-    score: 9000,
-    beamAttackName: 'VOLT HYDRA CROSS-GRID LASER',
-    volleyAttackName: 'VOLT HYDRA ARC VOLLEY',
-    deathTip: 'Watch the pulsing crimson cross-grid telegraph lines before they snap hot, and dash through its live tethers to stagger it.',
-  },
-  arc_sovereign: {
-    id: 'arc_sovereign',
-    name: 'ARC SOVEREIGN // MK-III',
-    subtitle: 'ORBITAL TELEGRAPH DREADNOUGHT',
-    waveNumber: 15,
-    radius: 62,
-    maxHp: 1240,
-    pylonCount: 4,
-    pylonHp: 145,
-    pylonOrbitRadius: 120,
-    primaryColor: '#ff2ec4',
-    accentColor: '#00f3ff',
-    coreColor: '#ffe066',
-    score: 12500,
-    beamAttackName: 'ARC SOVEREIGN PRISM LATTICE',
-    volleyAttackName: 'ARC SOVEREIGN NOVA CURTAIN',
-    deathTip: 'Stay near mid-arena during the rotating lattice sweep so you can Phase-Dash smoothly across one beam at a time.',
-  },
-  omega_capacitor: {
-    id: 'omega_capacitor',
-    name: 'OMEGA CAPACITOR // MK-IV',
-    subtitle: 'APEX PHOSPHOR OVERLORD',
-    waveNumber: 20,
-    radius: 66,
-    maxHp: 1620,
-    pylonCount: 5,
-    pylonHp: 165,
-    pylonOrbitRadius: 126,
-    primaryColor: '#ff1e56',
-    accentColor: '#ffe066',
-    coreColor: '#00f3ff',
-    score: 18000,
-    beamAttackName: 'OMEGA CAPACITOR APOCALYPSE RAIL',
-    volleyAttackName: 'OMEGA CAPACITOR STORM RING',
-    deathTip: 'Save Overdrive [E] for Phase 3 bullet storms to convert dense fire into huge score bursts and open clean lanes.',
-  },
-});
+]);
 
 export const WAVE_CATALOG = Object.freeze([
   {
     wave: 1,
-    title: 'CALIBRATION SWARM',
-    subtitle: 'SKITTER DRONES · SKIM BULLETS TO BUILD GRAZE',
+    title: 'GRAZE CALIBRATION',
+    subtitle: 'SKIM RED FIRE INSIDE YOUR GOLD RING FOR x8 SCORE',
     threatLevel: 'NOMINAL',
     groups: [
       { delay: 0.4, type: 'skitter', count: 5, formation: 'arc_top' },
@@ -321,7 +116,7 @@ export const WAVE_CATALOG = Object.freeze([
   {
     wave: 2,
     title: 'LASER SIGHTLINES',
-    subtitle: 'LANCE CHARGERS INBOUND · RESPECT RED TELEGRAPHS',
+    subtitle: 'LANCE CHARGERS INBOUND · DASH ACROSS RED RAILS',
     threatLevel: 'ELEVATED',
     groups: [
       { delay: 0.4, type: 'skitter', count: 4, formation: 'arc_top' },
@@ -333,7 +128,7 @@ export const WAVE_CATALOG = Object.freeze([
   {
     wave: 3,
     title: 'HIGH-VOLTAGE WIRES',
-    subtitle: 'DASH [SPACE] THROUGH AMBER TETHERS TO SNAP +800',
+    subtitle: 'PHASE-DASH [SPACE] THROUGH GOLD TETHERS TO SNAP +800',
     threatLevel: 'ELEVATED',
     groups: [
       { delay: 0.4, type: 'weaver_pair', count: 1, formation: 'upper_span' },
@@ -345,7 +140,7 @@ export const WAVE_CATALOG = Object.freeze([
   {
     wave: 4,
     title: 'PRISM BATTERY',
-    subtitle: 'TRI-VECTOR TURRETS & PULSE MINES DEPLOYED',
+    subtitle: 'TRI-VECTOR TURRETS & NOVA MINES DEPLOYED',
     threatLevel: 'HIGH',
     groups: [
       { delay: 0.4, type: 'turret', count: 2, formation: 'corners_top' },
@@ -358,12 +153,10 @@ export const WAVE_CATALOG = Object.freeze([
   {
     wave: 5,
     title: 'BOSS // PRISM WARDEN',
-    subtitle: 'SHATTER ORBITING PYLONS · GRAZE SPIRAL RINGS',
+    subtitle: 'SHATTER ORBITING PYLONS · GRAZE SWEEPING BEAMS',
     threatLevel: 'CRITICAL',
     bossId: 'prism_warden',
-    groups: [
-      { delay: 6.5, type: 'skitter', count: 3, formation: 'flank_sides' },
-    ],
+    groups: [{ delay: 6.5, type: 'skitter', count: 3, formation: 'flank_sides' }],
   },
   {
     wave: 6,
@@ -382,7 +175,7 @@ export const WAVE_CATALOG = Object.freeze([
   {
     wave: 7,
     title: 'AEGIS PHALANX',
-    subtitle: 'FLANK SHIELDED SPLITTERS FOR POINT-BLANK x2',
+    subtitle: 'FLANK EMERALD SHIELDS FOR POINT-BLANK x2',
     threatLevel: 'CRITICAL',
     groups: [
       { delay: 0.4, type: 'splitter', count: 2, formation: 'mid_wings' },
@@ -395,7 +188,7 @@ export const WAVE_CATALOG = Object.freeze([
   {
     wave: 8,
     title: 'MAGNETIC MINEFIELD',
-    subtitle: 'PULSE MINES & TWIN TETHERS · USE OVERDRIVE [E]',
+    subtitle: 'NOVA MINES & TWIN TETHERS · DETONATE OVERDRIVE [E]',
     threatLevel: 'CRITICAL',
     groups: [
       { delay: 0.3, type: 'mine', count: 4, formation: 'quad_corners' },
@@ -426,9 +219,7 @@ export const WAVE_CATALOG = Object.freeze([
     subtitle: 'CROSS-GRID LASERS & LIVE CAPACITOR ARCS',
     threatLevel: 'EXTREME',
     bossId: 'volt_hydra',
-    groups: [
-      { delay: 7.5, type: 'weaver_pair', count: 1, formation: 'lower_span' },
-    ],
+    groups: [{ delay: 7.5, type: 'weaver_pair', count: 1, formation: 'lower_span' }],
   },
   {
     wave: 11,
@@ -489,9 +280,7 @@ export const WAVE_CATALOG = Object.freeze([
     subtitle: 'ORBITAL LATTICE DREADNOUGHT DETECTED',
     threatLevel: 'OMEGA',
     bossId: 'arc_sovereign',
-    groups: [
-      { delay: 8.0, type: 'charger', count: 2, formation: 'corners_bottom' },
-    ],
+    groups: [{ delay: 8.0, type: 'charger', count: 2, formation: 'corners_bottom' }],
   },
   {
     wave: 16,
@@ -553,37 +342,50 @@ export const WAVE_CATALOG = Object.freeze([
     subtitle: 'APEX PHOSPHOR OVERLORD · MAXIMUM OVERDRIVE',
     threatLevel: 'OMEGA',
     bossId: 'omega_capacitor',
-    groups: [
-      { delay: 8.5, type: 'mine', count: 2, formation: 'corners_bottom' },
-    ],
+    groups: [{ delay: 8.5, type: 'mine', count: 2, formation: 'corners_bottom' }],
   },
 ]);
+
+export function getOnboardingHint(waveNumber, multiplier) {
+  if (waveNumber === 1 && multiplier < 2) {
+    return '10-SECOND RULE: SKIM RED FIRE INSIDE YOUR GOLD RING TO STACK GRAZE x8';
+  }
+  if (waveNumber === 3) {
+    return 'DEPTH TIP: PHASE-DASH [SPACE] THROUGH LIVE 400kV WIRES TO SNAP +800';
+  }
+  return null;
+}
 
 export function getWaveBlueprint(waveNumber, difficultyId = 'arcade') {
   const diff = DIFFICULTY_PROFILES[difficultyId] || DIFFICULTY_PROFILES.arcade;
   const loopIndex = Math.floor((waveNumber - 1) / WAVE_CATALOG.length);
   const catalogIndex = (waveNumber - 1) % WAVE_CATALOG.length;
   const base = WAVE_CATALOG[catalogIndex];
+  const mutator = LOOP_MUTATORS[Math.min(loopIndex, LOOP_MUTATORS.length - 1)];
   const loopHpMult = 1 + loopIndex * 0.38;
   const loopSpeedMult = 1 + loopIndex * 0.14;
   const loopCountBonus = loopIndex > 0 ? Math.min(4, loopIndex * 2) : 0;
 
+  const groups = base.groups.map((g) => ({
+    ...g,
+    count: g.type === 'weaver_pair' ? g.count : g.count + loopCountBonus,
+  }));
+  if (mutator.extraGroup && !base.bossId) groups.push({ ...mutator.extraGroup });
+
   return {
     wave: waveNumber,
     loop: loopIndex + 1,
-    title: loopIndex > 0 ? `LOOP ${loopIndex + 1} // ${base.title}` : base.title,
+    mutatorTag: mutator.tag,
+    title: loopIndex > 0 ? `LOOP ${loopIndex + 1} (${mutator.tag}) // ${base.title}` : base.title,
     subtitle: base.subtitle,
     threatLevel: loopIndex > 0 ? 'OMEGA+' : base.threatLevel,
     bossId: base.bossId || null,
     hpScale: diff.enemyHpScale * loopHpMult * (1 + Math.min(0.65, (waveNumber - 1) * 0.032)),
     speedScale: diff.enemySpeedScale * loopSpeedMult * (1 + Math.min(0.32, (waveNumber - 1) * 0.015)),
     bulletSpeedScale: diff.bulletSpeedScale * (1 + Math.min(0.35, (waveNumber - 1) * 0.018)),
-    telegraphScale: Math.max(0.65, diff.telegraphScale * (1 - Math.min(0.22, (waveNumber - 1) * 0.01))),
+    telegraphScale: Math.max(0.62, diff.telegraphScale * mutator.telegraphMult * (1 - Math.min(0.22, (waveNumber - 1) * 0.01))),
     scoreScale: diff.scoreScale * (1 + loopIndex * 0.25),
-    groups: base.groups.map((g) => ({
-      ...g,
-      count: g.type === 'weaver_pair' ? g.count : g.count + loopCountBonus,
-    })),
+    groups,
   };
 }
 
@@ -678,7 +480,6 @@ export function getFormationPositions(formation, count, width, height, inset) {
     return points;
   }
 
-  // Default: arc_top
   for (let i = 0; i < count; i++) {
     const t = count === 1 ? 0.5 : i / (count - 1);
     const x = minX + 70 + t * (maxX - minX - 140);

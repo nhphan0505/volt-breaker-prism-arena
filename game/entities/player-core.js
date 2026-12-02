@@ -3,7 +3,7 @@
 // with tether-severing blade, concentric Risk-Reward Graze Aura, and Overdrive EMP Pulse.
 
 import { clamp, dist, normalizeVec, angleBetween } from '../core/arena-physics-and-rng.js';
-import { SCORING_RULES } from '../config/waves-and-scoring.js';
+import { SCORING_RULES } from '../config/arcade-rules-and-waves.js';
 
 export class PlayerCore {
   constructor(bounds) {

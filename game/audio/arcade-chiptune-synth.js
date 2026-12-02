@@ -2,9 +2,12 @@
 // Synthesizes pulse-wave bolts, rising-harmonic Graze zaps, tether-snap crackles,
 // telegraph charge sirens, crunchy explosions, Overdrive EMP drops, and dynamic wave bass.
 
-const GRAZE_SCALE_HZ = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
-const BASS_RIFF_NORMAL = [55.0, 55.0, 65.41, 55.0, 73.42, 65.41, 82.41, 65.41];
-const BASS_RIFF_BOSS = [49.0, 49.0, 61.74, 49.0, 65.41, 61.74, 73.42, 46.25];
+const SYNTH_SCALES = Object.freeze({
+  graze: [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51],
+  bassNormal: [55.0, 55.0, 65.41, 55.0, 73.42, 65.41, 82.41, 65.41],
+  bassBoss: [49.0, 49.0, 61.74, 49.0, 65.41, 61.74, 73.42, 46.25],
+  arpLoop: [220.0, 261.63, 329.63, 392.0, 440.0, 392.0, 329.63, 293.66],
+});
 
 export class ArcadeChiptuneSynth {
   constructor() {
@@ -120,8 +123,8 @@ export class ArcadeChiptuneSynth {
     const now = this.ctx.currentTime;
     if (now - this.lastGrazeAt < 0.045) return;
     this.lastGrazeAt = now;
-    const idx = Math.max(0, Math.min(GRAZE_SCALE_HZ.length - 1, multiplier - 1));
-    const hz = GRAZE_SCALE_HZ[idx];
+    const idx = Math.max(0, Math.min(SYNTH_SCALES.graze.length - 1, multiplier - 1));
+    const hz = SYNTH_SCALES.graze[idx];
     this.tone('triangle', hz, hz * 1.24, 0.085, 0.22);
     this.noise(0.045, 4200, 0.08);
   }
@@ -171,6 +174,11 @@ export class ArcadeChiptuneSynth {
       this.noise(0.18, 820, 0.22);
       this.tone('sawtooth', 210, 62, 0.16, 0.18);
     }
+  }
+
+  playOverdriveReady() {
+    this.tone('triangle', 659.25, 880.0, 0.1, 0.18, 0);
+    this.tone('triangle', 880.0, 1318.51, 0.16, 0.2, 0.08);
   }
 
   playOverdrivePulse() {
@@ -228,13 +236,17 @@ export class ArcadeChiptuneSynth {
     this.musicStepTimer -= dt;
     if (this.musicStepTimer <= 0) {
       this.musicStepTimer = eighthNoteSec;
-      const riff = isBoss ? BASS_RIFF_BOSS : BASS_RIFF_NORMAL;
+      const riff = isBoss ? SYNTH_SCALES.bassBoss : SYNTH_SCALES.bassNormal;
       const hz = riff[this.musicStepIndex % riff.length];
       this.tone('sawtooth', hz, hz * 0.98, eighthNoteSec * 0.72, 0.085);
       if (this.musicStepIndex % 4 === 0) {
         this.tone('sine', 110, 42, 0.09, 0.12);
       } else if (this.musicStepIndex % 2 === 1) {
         this.noise(0.03, 5200, 0.035);
+      }
+      if (waveNumber >= 5 || isBoss) {
+        const arpHz = SYNTH_SCALES.arpLoop[this.musicStepIndex % SYNTH_SCALES.arpLoop.length] * (isBoss ? 1.12 : 1.0);
+        this.tone('triangle', arpHz, arpHz, eighthNoteSec * 0.48, 0.04);
       }
       this.musicStepIndex++;
     }

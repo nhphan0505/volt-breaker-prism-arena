@@ -1,13 +1,12 @@
-// VOLT BREAKER // PRISM ARENA — Risk-Reward Scoring, Combat Resolver & Forensic Death Analysis
-// Handles Graze x1..x8 multiplier progression, Point-Blank 2x close kills, Tether Snap chains,
-// Overdrive bullet-to-crystal conversion, local High Score table, and 250ms Hit-Freeze with
-// exact impact coordinates, killer attribution, and counterplay advice on every death.
+// VOLT BREAKER // PRISM ARENA — Risk-Reward Graze Scoring & Overdrive EMP Conversion Engine
+// Drives the core 10-second rule: skimming fire boosts Graze x1..x8 and charges Overdrive EMP,
+// converting lethal bullets into gold crystals, while rewarding Close Kills (2x) & Tether Snaps.
 
 import {
   ARENA_CONFIG,
   DIFFICULTY_PROFILES,
   SCORING_RULES,
-} from '../config/waves-and-scoring.js';
+} from '../config/arcade-rules-and-waves.js';
 import {
   checkGrazeAnnulus,
   circleHitsCircle,
@@ -17,60 +16,78 @@ import {
   sweptDashHitsSegment,
 } from '../core/arena-physics-and-rng.js';
 
-const STORAGE_KEY = 'volt_breaker_prism_highscores_v1';
+export class OverdriveEmpSystem {
+  resolveActivePulse(world, scoring, fx, audio) {
+    const player = world.player;
+    const wave = player.overdrivePulseWave;
+    if (!wave) return;
 
-const DEFAULT_HIGH_SCORES = Object.freeze([
-  { initials: 'VLT', score: 125400, wave: 12, diff: 'ARCADE' },
-  { initials: 'NYX', score: 94850, wave: 9, diff: 'ARCADE' },
-  { initials: 'KAI', score: 68200, wave: 7, diff: 'ARCADE' },
-  { initials: 'ARC', score: 42600, wave: 5, diff: 'ARCADE' },
-  { initials: 'ZED', score: 21400, wave: 3, diff: 'CADET' },
-]);
+    const squadrons = world.squadrons;
+    const bossCtrl = world.bossController;
+    const boss = bossCtrl.boss;
 
-export class RiskComboAndDeathSystem {
-  constructor() {
-    this.highScores = this.loadHighScores();
+    for (let i = squadrons.enemyBullets.length - 1; i >= 0; i--) {
+      const eb = squadrons.enemyBullets[i];
+      if (dist(wave.x, wave.y, eb.x, eb.y) <= wave.radius) {
+        scoring.stats.bulletsConverted++;
+        scoring.addScore(SCORING_RULES.overdriveConvertPoints * scoring.multiplier, null);
+        scoring.spawnCrystals(world, eb.x, eb.y, 1, '#ffd166');
+        fx.spawnBurst(eb.x, eb.y, 5, '#2ef2d6', 140, 0.22);
+        squadrons.enemyBullets.splice(i, 1);
+      }
+    }
+
+    for (let i = 0; i < squadrons.enemies.length; i++) {
+      const e = squadrons.enemies[i];
+      if (!e.alive || wave.damagedIds.has(e.id)) continue;
+      if (dist(wave.x, wave.y, e.x, e.y) <= wave.radius + e.radius) {
+        wave.damagedIds.add(e.id);
+        e.hp -= SCORING_RULES.overdrivePulseDamage;
+        e.hitFlash = 0.2;
+        e.stunTimer = Math.max(e.stunTimer, 0.55);
+        if (e.hp <= 0) {
+          scoring.handleEnemyKilled(world, e, player.isPointBlank(e.x, e.y), fx, audio);
+        }
+      }
+    }
+
+    if (boss && boss.alive && !wave.damagedIds.has(boss.id)) {
+      if (dist(wave.x, wave.y, boss.x, boss.y) <= wave.radius + boss.radius) {
+        wave.damagedIds.add(boss.id);
+        const killed = bossCtrl.damageCore(SCORING_RULES.overdrivePulseDamage * 1.15, fx, audio);
+        if (killed) scoring.onBossDefeated(world, boss, fx);
+      }
+    }
+  }
+}
+
+export class GrazeScoringEngine {
+  constructor(highScoreStore, deathTracker) {
+    this.highScoreStore = highScoreStore;
+    this.deathTracker = deathTracker;
+    this.overdriveEmp = new OverdriveEmpSystem();
     this.difficultyId = 'arcade';
     this.resetRun('arcade');
   }
 
-  loadHighScores() {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed.slice(0, 6);
-        }
-      }
-    } catch {
-      // Storage unavailable in sandboxed mode — fall back cleanly to cabinet defaults
-    }
-    return DEFAULT_HIGH_SCORES.map((row) => ({ ...row }));
+  get highScores() {
+    return this.highScoreStore.rows;
+  }
+
+  get lastImpact() {
+    return this.deathTracker.lastImpact;
   }
 
   saveHighScore(initials, wave) {
-    const clean = (initials || 'VLT').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3) || 'VLT';
-    const diff = (DIFFICULTY_PROFILES[this.difficultyId] || DIFFICULTY_PROFILES.arcade).label;
-    this.highScores.push({
-      initials: clean.padEnd(3, '_'),
-      score: Math.floor(this.score),
-      wave,
-      diff,
-    });
-    this.highScores.sort((a, b) => b.score - a.score);
-    this.highScores = this.highScores.slice(0, 5);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(this.highScores));
-    } catch {
-      // Offline/private storage fallback
-    }
-    return this.highScores;
+    return this.highScoreStore.saveEntry(initials, this.score, wave, this.difficultyId);
   }
 
   getTopScore() {
-    const bestTable = this.highScores.length > 0 ? this.highScores[0].score : 0;
-    return Math.max(bestTable, Math.floor(this.score));
+    return this.highScoreStore.getTopScore(this.score);
+  }
+
+  computeRankGrade() {
+    return this.highScoreStore.computeRankGrade(this.score);
   }
 
   resetRun(difficultyId = 'arcade') {
@@ -102,28 +119,23 @@ export class RiskComboAndDeathSystem {
       isNewRecord: false,
     };
 
-    this.lastImpact = null;
-    this.deathHistory = [];
+    this.deathTracker.reset();
   }
 
-  computeRankGrade() {
-    const s = this.score;
-    if (s >= 140000) return 'S+';
-    if (s >= 85000) return 'S';
-    if (s >= 48000) return 'A';
-    if (s >= 22000) return 'B';
-    return 'C';
+  onPlayerDamaged() {
+    this.waveNoHit = false;
+    this.multiplier = Math.max(1, Math.floor(this.multiplier * 0.5));
+    this.grazeProgress = 0;
+    this.multiplierTimer = 2.2;
   }
 
-  addScore(points, fx, x = null, y = null, tag = null, color = '#ffe066', scale = 1.0) {
+  addScore(points, fx, x = null, y = null, tag = null, color = '#ffd166', scale = 1.0) {
     const earned = Math.round(points * this.profile.scoreScale);
-    const prevTop = this.highScores.length > 0 ? this.highScores[0].score : 0;
     this.score += earned;
-    if (this.score > prevTop) {
+    if (this.highScoreStore.isNewRecord(this.score)) {
       this.stats.isNewRecord = true;
     }
 
-    // Check extra life milestones
     if (
       this.nextExtraLifeIdx < ARENA_CONFIG.extraLifeMilestones.length &&
       this.score >= ARENA_CONFIG.extraLifeMilestones[this.nextExtraLifeIdx]
@@ -132,7 +144,7 @@ export class RiskComboAndDeathSystem {
       if (this.lives < ARENA_CONFIG.maxLives) {
         this.lives++;
         if (fx && x !== null && y !== null) {
-          fx.spawnCallout(x, y - 54, '1UP EXTRA CORE!', '#00ff9d', 1.3);
+          fx.spawnCallout(x, y - 54, '1UP EXTRA CORE!', '#2ef2a8', 1.28);
         }
       }
     }
@@ -167,20 +179,23 @@ export class RiskComboAndDeathSystem {
 
     const earned = this.addScore(basePoints * this.multiplier, null);
     this.stats.grazeBonus += earned;
+    const wasReady = player.overdrive >= SCORING_RULES.overdriveMax;
     player.addOverdrive(chargeAmount);
-    player.registerGrazeVisual(hx, hy, this.multiplier >= 6 ? '#ffe066' : '#ffb703');
+    if (!wasReady && player.overdrive >= SCORING_RULES.overdriveMax) {
+      audio.playOverdriveReady();
+    }
+    player.registerGrazeVisual(hx, hy, '#ffd166');
 
     const midX = (player.x + hx) * 0.5;
     const midY = (player.y + hy) * 0.5;
-    fx.spawnBurst(midX, midY, 5, '#ffe066', 145, 0.2);
+    fx.spawnBurst(midX, midY, 5, '#ffd166', 145, 0.2);
 
-    // Show crisp callout on every graze step or multiplier bump
     if (this.stats.grazeCount % 2 === 1 || this.multiplier >= 4) {
       fx.spawnCallout(
         player.x + (player.x - hx) * 0.25,
-        player.y - 34,
-        `${label} x${this.multiplier}! +${earned}`,
-        this.multiplier >= 6 ? '#ffe066' : '#ffb703',
+        player.y - 38,
+        `${label} x${this.multiplier}! +${earned.toLocaleString('en-US')}`,
+        '#ffd166',
         this.multiplier >= 6 ? 1.12 : 0.96
       );
     }
@@ -216,53 +231,27 @@ export class RiskComboAndDeathSystem {
     const label = this.waveNoHit
       ? `WAVE ${String(waveNumber).padStart(2, '0')} NO-HIT CLEAR!`
       : `WAVE ${String(waveNumber).padStart(2, '0')} CLEARED!`;
-    fx.spawnCallout(player.x, player.y - 52, `${label} +${total.toLocaleString('en-US')}`, '#00ff9d', 1.2);
+    fx.spawnCallout(player.x, player.y - 54, `${label} +${total.toLocaleString('en-US')}`, '#2ef2a8', 1.2);
     audio.playWaveClear();
     this.waveNoHit = true;
     this.stats.waveReached = Math.max(this.stats.waveReached, waveNumber + 1);
   }
 
   recordPlayerHit(player, waveNumber, impactX, impactY, sourceName, deathTip, killerX, killerY, fx, audio, isAttract) {
-    this.waveNoHit = false;
-    this.multiplier = Math.max(1, Math.floor(this.multiplier * 0.5));
-    this.grazeProgress = 0;
-    this.multiplierTimer = 2.2;
-
-    const report = {
-      x: Math.round(impactX),
-      y: Math.round(impactY),
-      killerX: killerX ?? impactX,
-      killerY: killerY ?? impactY,
-      wave: waveNumber,
+    return this.deathTracker.recordImpact({
+      player,
+      scoring: this,
+      waveNumber,
+      impactX,
+      impactY,
       sourceName,
-      detail: `Wave ${String(waveNumber).padStart(2, '0')} · Core breached at [${Math.round(impactX)}, ${Math.round(impactY)}] · Dash i-frames inactive`,
-      tip: deathTip,
-      pulseTime: 0,
-    };
-    this.lastImpact = report;
-    this.deathHistory.push(report);
-
-    fx.addShake(15);
-    fx.triggerScreenFlash('#ff1e56', 0.36);
-    fx.spawnShockwave(impactX, impactY, 10, 145, '#ff1e56', 0.45, 5);
-    fx.spawnBurst(impactX, impactY, 34, '#ff1e56', 320, 0.55);
-    fx.spawnBurst(impactX, impactY, 18, '#ffffff', 220, 0.35);
-    audio.playPlayerHit();
-
-    if (isAttract) {
-      player.triggerRespawnInvuln(1.8);
-      return { gameOver: false, hitStop: false, report };
-    }
-
-    this.lives = Math.max(0, this.lives - 1);
-    const gameOver = this.lives <= 0;
-    if (!gameOver) {
-      player.triggerRespawnInvuln(ARENA_CONFIG.respawnInvulnSec);
-    } else {
-      player.alive = false;
-    }
-
-    return { gameOver, hitStop: true, report };
+      deathTip,
+      killerX,
+      killerY,
+      fx,
+      audio,
+      isAttract,
+    });
   }
 
   spawnCrystals(world, x, y, count, color = '#ffd166') {
@@ -274,7 +263,7 @@ export class RiskComboAndDeathSystem {
         y,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd,
-        radius: 6,
+        radius: 7.5,
         color,
         life: 7.5,
         spin: world.rng.angle(),
@@ -293,17 +282,17 @@ export class RiskComboAndDeathSystem {
       this.stats.closeKills++;
       world.player.refundDashCooldown(0.24);
       world.player.addOverdrive(5.5);
-      this.addScore(totalPoints, fx, enemy.x, enemy.y - 18, 'CLOSE KILL x2!', '#00ff9d', 1.12);
-      fx.spawnShockwave(enemy.x, enemy.y, 10, 82, '#00ff9d', 0.3, 3.5);
+      this.addScore(totalPoints, fx, enemy.x, enemy.y - 20, 'CLOSE KILL x2!', '#2ef2a8', 1.1);
+      fx.spawnShockwave(enemy.x, enemy.y, 12, 86, '#2ef2a8', 0.3, 3.8);
       audio.playCloseKill();
     } else {
       world.player.addOverdrive(3.0);
-      this.addScore(totalPoints, fx, enemy.x, enemy.y - 12, '', '#7ff9ff', 0.88);
+      this.addScore(totalPoints, fx, enemy.x, enemy.y - 14, '', '#8efce9', 0.88);
       audio.playExplosion('medium');
     }
 
-    fx.spawnBurst(enemy.x, enemy.y, 18, enemy.spec.primaryColor, 260, 0.38);
-    fx.spawnBurst(enemy.x, enemy.y, 8, '#ffffff', 160, 0.24);
+    fx.spawnBurst(enemy.x, enemy.y, 20, enemy.spec.primaryColor, 265, 0.38);
+    fx.spawnBurst(enemy.x, enemy.y, 9, '#ffffff', 165, 0.24);
     fx.addShake(wasPointBlank ? 5 : 3);
     this.spawnCrystals(world, enemy.x, enemy.y, enemy.spec.crystalCount);
   }
@@ -315,43 +304,8 @@ export class RiskComboAndDeathSystem {
     const boss = bossCtrl.boss;
 
     this.updateMultiplierDecay(dt);
+    this.overdriveEmp.resolveActivePulse(world, this, fx, audio);
 
-    // 1. Overdrive EMP Pulse converts enemy bullets into gold crystals & damages foes
-    if (player.overdrivePulseWave) {
-      const wave = player.overdrivePulseWave;
-      for (let i = squadrons.enemyBullets.length - 1; i >= 0; i--) {
-        const eb = squadrons.enemyBullets[i];
-        if (dist(wave.x, wave.y, eb.x, eb.y) <= wave.radius) {
-          this.stats.bulletsConverted++;
-          this.addScore(SCORING_RULES.overdriveConvertPoints * this.multiplier, null);
-          this.spawnCrystals(world, eb.x, eb.y, 1, '#ffe066');
-          fx.spawnBurst(eb.x, eb.y, 4, '#00f3ff', 130, 0.2);
-          squadrons.enemyBullets.splice(i, 1);
-        }
-      }
-      for (let i = 0; i < squadrons.enemies.length; i++) {
-        const e = squadrons.enemies[i];
-        if (!e.alive || wave.damagedIds.has(e.id)) continue;
-        if (dist(wave.x, wave.y, e.x, e.y) <= wave.radius + e.radius) {
-          wave.damagedIds.add(e.id);
-          e.hp -= SCORING_RULES.overdrivePulseDamage;
-          e.hitFlash = 0.2;
-          e.stunTimer = Math.max(e.stunTimer, 0.55);
-          if (e.hp <= 0) {
-            this.handleEnemyKilled(world, e, player.isPointBlank(e.x, e.y), fx, audio);
-          }
-        }
-      }
-      if (boss && boss.alive && !wave.damagedIds.has(boss.id)) {
-        if (dist(wave.x, wave.y, boss.x, boss.y) <= wave.radius + boss.radius) {
-          wave.damagedIds.add(boss.id);
-          const killed = bossCtrl.damageCore(SCORING_RULES.overdrivePulseDamage * 1.15, fx, audio);
-          if (killed) this.onBossDefeated(world, boss, fx);
-        }
-      }
-    }
-
-    // 2. Player Arc Bolts vs Enemies & Boss
     for (let bi = player.bullets.length - 1; bi >= 0; bi--) {
       const b = player.bullets[bi];
       let consumed = false;
@@ -362,7 +316,7 @@ export class RiskComboAndDeathSystem {
         if (circleHitsCircle(b.x, b.y, b.radius, e.x, e.y, e.radius)) {
           consumed = true;
           if (squadrons.isShotBlockedByShield(e, b.x, b.y)) {
-            fx.spawnBurst(b.x, b.y, 5, '#00ff9d', 150, 0.16);
+            fx.spawnBurst(b.x, b.y, 5, '#2ef2a8', 150, 0.16);
             audio.playShieldPing();
           } else {
             e.hp -= b.damage;
@@ -377,45 +331,38 @@ export class RiskComboAndDeathSystem {
       }
 
       if (!consumed && boss && boss.alive) {
-        // Check orbiting pylons first
         for (let pi = 0; pi < boss.pylons.length; pi++) {
           const pylon = boss.pylons[pi];
           if (!pylon.alive) continue;
           if (circleHitsCircle(b.x, b.y, b.radius, pylon.x, pylon.y, pylon.radius)) {
             consumed = true;
-            fx.spawnBurst(b.x, b.y, 4, '#ffe066', 140, 0.14);
+            fx.spawnBurst(b.x, b.y, 4, '#ffd166', 140, 0.14);
             const broken = bossCtrl.damagePylon(pylon, b.damage, fx, audio);
             if (broken) {
               this.addScore(1500 * this.multiplier, null);
-              this.spawnCrystals(world, pylon.x, pylon.y, 6, '#ffe066');
+              this.spawnCrystals(world, pylon.x, pylon.y, 6, '#ffd166');
             }
             break;
           }
         }
-        // Check boss core
         if (!consumed && circleHitsCircle(b.x, b.y, b.radius, boss.x, boss.y, boss.radius)) {
           consumed = true;
-          fx.spawnBurst(b.x, b.y, 4, '#ff5c8a', 150, 0.14);
+          fx.spawnBurst(b.x, b.y, 4, '#ff5c77', 150, 0.14);
           const defeated = bossCtrl.damageCore(b.damage, fx, audio);
-          if (defeated) {
-            this.onBossDefeated(world, boss, fx);
-          }
+          if (defeated) this.onBossDefeated(world, boss, fx);
         }
       }
 
-      if (consumed) {
-        player.bullets.splice(bi, 1);
-      }
+      if (consumed) player.bullets.splice(bi, 1);
     }
 
-    // 3. Collect Gold Voltage Prisms (magnetic pull near player)
     for (let i = world.crystals.length - 1; i >= 0; i--) {
       const c = world.crystals[i];
       c.life -= dt;
       c.spin += dt * 5;
       const d = dist(player.x, player.y, c.x, c.y);
-      if (d < 175) {
-        const pull = clamp((175 - d) / 175, 0.15, 1) * 760;
+      if (d < 185) {
+        const pull = clamp((185 - d) / 185, 0.15, 1) * 760;
         c.vx += ((player.x - c.x) / Math.max(1, d)) * pull * dt * 7;
         c.vy += ((player.y - c.y) / Math.max(1, d)) * pull * dt * 7;
       }
@@ -435,7 +382,6 @@ export class RiskComboAndDeathSystem {
       }
     }
 
-    // 4. Phase-Dash Tether Severing vs Live 400kV Plasma Wires
     for (let i = squadrons.tethers.length - 1; i >= 0; i--) {
       const wire = squadrons.tethers[i];
       if (!wire.active || wire.severed) continue;
@@ -450,7 +396,7 @@ export class RiskComboAndDeathSystem {
           wire.a.y,
           wire.b.x,
           wire.b.y,
-          24
+          26
         );
         if (severHit) {
           squadrons.severTether(wire, severHit.x, severHit.y, fx);
@@ -463,19 +409,16 @@ export class RiskComboAndDeathSystem {
             severHit.x,
             severHit.y - 24,
             'TETHER SNAP!',
-            '#ffe066',
+            '#ffd166',
             1.28
           );
           audio.playTetherSnap();
-
-          // Check if either stunned pylon died from the overload surge
           if (wire.a.alive && wire.a.hp <= 0) this.handleEnemyKilled(world, wire.a, true, fx, audio);
           if (wire.b.alive && wire.b.hp <= 0) this.handleEnemyKilled(world, wire.b, true, fx, audio);
           continue;
         }
       }
 
-      // Otherwise check wire graze or lethal contact
       const cl = pointToSegmentClosest(player.x, player.y, wire.a.x, wire.a.y, wire.b.x, wire.b.y);
       const wireDist = Math.sqrt(cl.distSq);
       if (wireDist <= player.coreRadius + 6) {
@@ -508,7 +451,6 @@ export class RiskComboAndDeathSystem {
       }
     }
 
-    // 5. Enemy Projectiles: Graze Ring & Core Hit Checks
     for (let i = squadrons.enemyBullets.length - 1; i >= 0; i--) {
       const eb = squadrons.enemyBullets[i];
       const check = checkGrazeAnnulus(
@@ -538,7 +480,6 @@ export class RiskComboAndDeathSystem {
             isAttract
           );
         } else if (player.canGrazeHazard(`eb_${eb.id}`, nowSec)) {
-          // Dashing through bullets triggers high-risk Phase Graze!
           this.registerGraze(
             player,
             eb.x,
@@ -564,7 +505,6 @@ export class RiskComboAndDeathSystem {
       }
     }
 
-    // 6. Enemy Hull Contact & Close Hull Graze
     for (let i = 0; i < squadrons.enemies.length; i++) {
       const e = squadrons.enemies[i];
       if (!e.alive) continue;
@@ -619,7 +559,6 @@ export class RiskComboAndDeathSystem {
       }
     }
 
-    // 7. Boss Core, Pylons & Sweeping Laser Beams
     if (boss && boss.alive) {
       for (let i = 0; i < boss.beams.length; i++) {
         const bm = boss.beams[i];
@@ -683,12 +622,12 @@ export class RiskComboAndDeathSystem {
       boss.spec.score * this.multiplier * boss.scoreScale,
       fx,
       boss.x,
-      boss.y - 36,
+      boss.y - 38,
       'BOSS SHATTERED!',
-      '#ffe066',
+      '#ffd166',
       1.45
     );
-    this.spawnCrystals(world, boss.x, boss.y, 18, '#ffe066');
+    this.spawnCrystals(world, boss.x, boss.y, 18, '#ffd166');
     world.squadrons.enemyBullets = [];
     return earned;
   }

@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-arcade-game-20261201-2000/nhphan0505/volt-breaker-prism-arena/rank.svg)](https://make.fun/bounty/best-arcade-game-20261201-2000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-arcade-game-20261201-2000)
 [![reward](https://make.fun/badge/best-arcade-game-20261201-2000/nhphan0505/volt-breaker-prism-arena/reward.svg)](https://make.fun/bounty/best-arcade-game-20261201-2000?utm_source=github&utm_medium=readme&utm_campaign=best-arcade-game-20261201-2000)
 
-**VOLT BREAKER // PRISM ARENA** is an original single-screen Retro-Futuristic Vector Phosphor arcade game built as 12 modular ES Modules with zero external dependencies or network requests. Pilot a high-voltage Magnetic Breaker Core inside an obsidian capacitor chamber: skim enemy fire inside your golden **Graze Ring** to stack `x1 → x8` multipliers and charge **Overdrive Pulse**, **Phase-Dash** (`Space` / `RMB`) through live **400kV Tether Wires** to snap and stun twin pylons for `+800`, score **Close Kill `x2`** bonuses at point-blank range, face 6 original enemy classes plus 4 multi-phase Bosses across 20+ escalating waves, and review exact **Hit-Stop Forensic Death Reports** with 1-frame `[R]` instant restarts.
+**VOLT BREAKER // PRISM ARENA** is an original single-screen Art-Deco Prism Forge arcade game built as 16 focused ES Modules with zero external dependencies or network requests. Pilot a Porcelain-Ivory & Electric-Turquoise Starfighter inside a burnished-brass octagonal reactor: skim enemy fire inside your golden **Graze Ring** to stack `×1 → ×8` multipliers and charge **Overdrive EMP Pulse**, **Phase-Dash** (`Space` / `RMB`) through live **400kV Tether Wires** to snap and stun twin pylons for `+800`, score **Close Kill `×2`** bonuses at point-blank range, draft between-wave **Volt Mods** (`1` / `2` / `3`) across 20+ escalating waves with **Loop Mutators** and 4 multi-phase Boss Titans, earn **Arcade Medals**, and review exact **Split-Stage Kill-Cam Death Reports** with `[C]` Continues and 1-frame `[R]` instant restarts.
 
 ## Run it
 
@@ -21,23 +21,28 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 - `Mouse`: Precision aim reticle (auto-aims nearest threat when playing keyboard-only)
 - `Space` / `Shift` / `Right Click`: Invulnerable **Phase-Dash** (severs live 400kV plasma tethers)
 - `E` / `Q`: Detonate **Overdrive EMP Pulse** at 100% charge (converts enemy bullets into gold score crystals)
-- `R`: **1-Frame Instant Restart** anytime
+- `1` / `2` / `3`: Draft a between-wave **Volt Mod** augment
+- `C`: Use a **Continue** credit on Game Over · `R`: **1-Frame Instant Restart** anytime
 - `P` / `Esc`: Pause · `M`: Toggle offline Web Audio chiptune synth
 
-## Architecture (12 ES Modules)
+## Architecture (16 ES Modules + HTML/CSS)
 
-- `game/main-arcade.js` — Fixed-timestep 60fps arcade engine, same-frame input pipeline, instant restart, deterministic `?shot=` showcase runner
-- `game/config/waves-and-scoring.js` — 20 escalating wave blueprints (+ infinite Loop 2+), 6 enemy classes, 4 multi-phase bosses, risk scoring tables
-- `game/core/arena-physics-and-rng.js` — Deterministic Mulberry32 PRNG, swept segment/circle intersections, graze annulus checks, nearest-threat locator
-- `game/core/attract-demo-ai.js` — Autonomous live Attract-Mode pilot AI that grazes fire and severs live plasma tethers on the Title screen
-- `game/entities/player-core.js` — Magnetic Breaker Core movement, multi-tier Arc Bolts, Phase-Dash i-frames, Graze Aura, and Overdrive EMP
-- `game/entities/enemy-squadrons.js` — 6 original enemy archetypes (`Skitter Drone`, `Lance Charger`, `Tether Weaver`, `Prism Turret`, `Pulse Mine`, `Aegis Splitter`) with strict telegraphs
-- `game/entities/boss-encounters.js` — Multi-phase Bosses every 5 waves (`Prism Warden`, `Volt Hydra`, `Arc Sovereign`, `Omega Capacitor`) with destructible pylons & sweeping laser lattices
-- `game/combat/risk-combo-and-death.js` — Risk multiplier (`x1 → x8`), Point-Blank `2x` kills, Tether Snaps, local High Score table, 250ms Hit-Freeze & Forensic Death Callout
-- `game/rendering/high-contrast-renderer.js` — High-contrast Vector Phosphor Canvas 2D renderer with dual-stroke neon silhouettes, laser telegraphs, and impact spotlights
-- `game/rendering/particles-and-screen-fx.js` — Pooled spark particles, shockwave rings, trauma micro-shake, and high-contrast floating score badges
-- `game/audio/arcade-chiptune-synth.js` — 100% offline procedural Web Audio API sound effects & dynamic wave-escalating bass sequencer
-- `game/ui/cabinet-hud-and-gameover.js` — Tabular-nums top HUD (`SCORE`, `GRAZE xN`, `HIGH SCORE`, `WAVE`, `OVERDRIVE`), corner `LIVES` & `CREDITS`, Title & Game Over debrief screens
+- `game/main-arcade.js` — Fixed-timestep 60fps arcade cabinet loop, input pipeline, Continue `[C]`, 1-frame `[R]` restart, deterministic `?shot=` showcase staging
+- `game/ai/attract-demo-ai.js` — Autonomous live Attract-Mode pilot AI that grazes bullets, severs tethers, and fights bosses behind the Title screen
+- `game/audio/arcade-chiptune-synth.js` — 100% offline procedural Web Audio API sound effects, rising Graze chimes, and wave-escalating bass + arpeggio sequencer
+- `game/boss/boss-encounters.js` — Multi-phase Art-Deco Boss Titans every 5 waves (`Prism Warden`, `Volt Hydra`, `Arc Sovereign`, `Omega Capacitor`) with destructible shield pylons and safe-lane sweeping laser lattices
+- `game/combat/forensic-death-tracker.js` — 250ms Hit-Stop freeze & Forensic Kill-Cam fatal cause + counterplay attribution
+- `game/combat/graze-and-overdrive.js` — `GrazeScoringEngine` (`×1 → ×8` graze streaks, point-blank `×2` close kills, tether snaps) & `OverdriveEmpSystem` (bullet-to-prism EMP conversion)
+- `game/combat/highscore-cabinet-store.js` — LocalStorage arcade leaderboard persistence (`volt_breaker_prism_highscores_v2`) and run rank grading
+- `game/combat/volt-mod-draft.js` — Between-wave `VoltModDraftSystem` (`SOLAR HALO`, `TWIN ARC RAIL`, etc.) & end-of-run `ARCADE_MEDALS` evaluation
+- `game/config/arcade-rules-and-waves.js` — 20 escalating wave blueprints, `LOOP_MUTATORS`, `DIFFICULTY_PROFILES`, `SCORING_RULES`, and Wave-1 onboarding hints
+- `game/core/arena-physics-and-rng.js` — Deterministic Mulberry32 `SeededRng`, arena bounds, swept dash-segment intersections, graze annulus checks, and nearest-threat locator
+- `game/entities/enemy-squadrons.js` — 6 original enemy classes (`Skitter Drone`, `Lance Charger`, `Tether Weaver`, `Prism Turret`, `Pulse Mine`, `Aegis Splitter`) with readable aim telegraphs
+- `game/entities/player-core.js` — Starfighter physics, multi-tier Twin Arc Rail bolts, Phase-Dash i-frames, Graze Aura, and Overdrive capacitor
+- `game/rendering/arena-stage-renderer.js` — Illuminated Art-Deco Prism Forge arena stage, laser telegraphs, Boss beams, and unobstructed Kill-Cam overlay
+- `game/rendering/prism-sprite-renderer.js` — Solid-shaded 2.5D sprites with drop shadows, dark-rimmed incandescent enemy bullets, and sculpted Boss Automaton
+- `game/rendering/particles-and-screen-fx.js` — Pooled spark bursts, shockwave rings, micro-shake, and chamfered high-contrast floating score callouts
+- `game/ui/cabinet-hud-and-gameover.js` — High-contrast arcade top/bottom HUD, Title cabinet, Volt-Mod Draft modal, and Split-Stage Kill-Cam Game Over debrief
 
 ---
 

@@ -3,6 +3,7 @@
 // hit flashes, and high-contrast beveled combat score callouts readable even at 256px scale.
 
 import { clamp } from '../core/arena-physics-and-rng.js';
+import { ARENA_CONFIG } from '../config/arcade-rules-and-waves.js';
 
 export class ParticlesAndScreenFx {
   constructor() {
@@ -91,8 +92,8 @@ export class ParticlesAndScreenFx {
       }
     }
     this.callouts.push({
-      x: clamp(x, 120, 1128),
-      y: clamp(adjustedY, 56, 580),
+      x: clamp(x, 140, ARENA_CONFIG.width - 140),
+      y: clamp(adjustedY, 64, ARENA_CONFIG.height - 54),
       text,
       color,
       scale,
@@ -199,31 +200,45 @@ export class ParticlesAndScreenFx {
       const c = this.callouts[i];
       const ratio = clamp(c.life / c.maxLife, 0, 1);
       const alpha = ratio < 0.25 ? ratio / 0.25 : 1;
-      const fontSize = Math.round(16 * c.scale);
+      const fontSize = Math.round(21 * c.scale);
 
       ctx.save();
       ctx.globalAlpha = alpha;
-      ctx.font = `900 ${fontSize}px "Bahnschrift", "Cascadia Mono", Consolas, monospace`;
+      ctx.font = `900 ${fontSize}px "Segoe UI", "Trebuchet MS", system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
       const textWidth = ctx.measureText(c.text).width;
-      const padX = 10;
+      const padX = 16;
       const boxW = textWidth + padX * 2;
-      const boxH = fontSize + 10;
+      const boxH = fontSize + 14;
+      const cut = 9;
+      const lx = c.x - boxW * 0.5;
+      const ty = c.y - boxH * 0.5;
+      const rx = lx + boxW;
+      const by = ty + boxH;
 
-      // Dark chamfered telemetry plate ensures pop even when shrunk to 256px!
-      ctx.fillStyle = 'rgba(6, 9, 18, 0.86)';
+      // Bold chamfered arcade telemetry plate — razor sharp even at 250x156 thumbnail scale!
+      ctx.fillStyle = 'rgba(5, 8, 18, 0.92)';
       ctx.strokeStyle = c.color;
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 2.4;
       ctx.shadowColor = c.color;
-      ctx.shadowBlur = 10;
+      ctx.shadowBlur = 14;
       ctx.beginPath();
-      ctx.rect(c.x - boxW * 0.5, c.y - boxH * 0.5, boxW, boxH);
+      ctx.moveTo(lx + cut, ty);
+      ctx.lineTo(rx, ty);
+      ctx.lineTo(rx - cut, by);
+      ctx.lineTo(lx, by);
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      ctx.shadowBlur = 6;
+      ctx.shadowColor = c.color;
+      ctx.shadowBlur = 8;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(c.text, c.x, c.y + 1);
+      ctx.strokeStyle = c.color;
+      ctx.lineWidth = 0.6;
       ctx.fillStyle = c.color;
       ctx.fillText(c.text, c.x, c.y + 1);
       ctx.restore();

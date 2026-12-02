@@ -1,23 +1,22 @@
 // VOLT BREAKER // PRISM ARENA — Live Arcade Attract-Mode Autonomous Pilot AI
 // Drives the live background combat showcase on the Title screen: evaluates danger vectors,
-// deliberately skims enemy bullets inside the Graze Ring, dashes through live Tether Wires,
-// targets priority hostiles, and unleashes Overdrive Pulses during dense bullet curtains.
+// deliberately skims bullets inside the Graze Ring, severs live tethers, and fires Overdrive.
 
-import { clamp, dist, normalizeVec, pointToSegmentClosest } from './arena-physics-and-rng.js';
-import { SCORING_RULES } from '../config/waves-and-scoring.js';
+import { clamp, dist, normalizeVec, pointToSegmentClosest } from '../core/arena-physics-and-rng.js';
+import { SCORING_RULES } from '../config/arcade-rules-and-waves.js';
 
 export class AttractDemoPilot {
   constructor() {
-    this.aimX = 624;
-    this.aimY = 316;
+    this.aimX = 632;
+    this.aimY = 328;
     this.orbitDir = 1;
     this.orbitSwitchTimer = 2.8;
     this.dashCooldownHold = 0;
   }
 
   reset() {
-    this.aimX = 624;
-    this.aimY = 316;
+    this.aimX = 632;
+    this.aimY = 328;
     this.orbitDir = 1;
     this.orbitSwitchTimer = 2.4;
     this.dashCooldownHold = 0;
@@ -26,6 +25,7 @@ export class AttractDemoPilot {
   computeInput(world, dt) {
     const player = world.player;
     const bounds = world.bounds;
+    const boss = world.bossController && world.bossController.boss;
     this.orbitSwitchTimer -= dt;
     if (this.orbitSwitchTimer <= 0) {
       this.orbitDir *= -1;
@@ -39,7 +39,6 @@ export class AttractDemoPilot {
     let wantOverdrive = false;
     let nearbyDangerBullets = 0;
 
-    // 1. Soft center pull to stay inside readable mid-arena lanes
     const toCenterX = bounds.centerX - player.x;
     const toCenterY = bounds.centerY - player.y;
     const centerDist = Math.hypot(toCenterX, toCenterY);
@@ -48,14 +47,12 @@ export class AttractDemoPilot {
       steerY += (toCenterY / centerDist) * 0.55;
     }
 
-    // Wall repulsion near capacitor rails
     const margin = 90;
     if (player.x < bounds.left + margin) steerX += 1.6;
     if (player.x > bounds.right - margin) steerX -= 1.6;
     if (player.y < bounds.top + margin) steerY += 1.6;
     if (player.y > bounds.bottom - margin) steerY -= 1.6;
 
-    // 2. Bullet evasion + intentional Graze-Ring skimming
     const bullets = world.squadrons.enemyBullets;
     for (let i = 0; i < bullets.length; i++) {
       const b = bullets[i];
@@ -64,25 +61,22 @@ export class AttractDemoPilot {
       const d = Math.hypot(dx, dy);
       if (d > 190) continue;
 
-      // Predict bullet position 0.22s ahead
       const futureX = b.x + b.vx * 0.22;
       const futureY = b.y + b.vy * 0.22;
       const closest = pointToSegmentClosest(player.x, player.y, b.x, b.y, futureX, futureY);
       const predDist = Math.sqrt(closest.distSq);
-
       if (d < 130) nearbyDangerBullets++;
 
-      if (predDist < 42) {
+      if (predDist < 44) {
         const away = normalizeVec(player.x - closest.x, player.y - closest.y);
-        const weight = clamp((48 - predDist) / 22, 0.8, 3.8);
+        const weight = clamp((50 - predDist) / 22, 0.8, 3.8);
         steerX += away.x * weight;
         steerY += away.y * weight;
-        if (predDist < 22 && d < 58 && player.canDash() && this.dashCooldownHold <= 0) {
+        if (predDist < 24 && d < 60 && player.canDash() && this.dashCooldownHold <= 0) {
           wantDash = true;
           this.dashCooldownHold = 0.5;
         }
-      } else if (d > SCORING_RULES.grazeRingRadius * 0.72 && d < 110) {
-        // Gentle tangent glide to ride the gold Graze Ring edge!
+      } else if (d > SCORING_RULES.grazeRingRadius * 0.72 && d < 115) {
         const tangentX = (-dy / Math.max(1, d)) * this.orbitDir;
         const tangentY = (dx / Math.max(1, d)) * this.orbitDir;
         steerX += tangentX * 0.35;
@@ -90,7 +84,6 @@ export class AttractDemoPilot {
       }
     }
 
-    // 3. Dodge active crimson telegraph lasers & boss sweep beams
     const telegraphs = world.squadrons.activeTelegraphs;
     for (let i = 0; i < telegraphs.length; i++) {
       const t = telegraphs[i];
@@ -107,17 +100,16 @@ export class AttractDemoPilot {
       }
     }
 
-    if (world.boss && world.boss.alive) {
-      const beams = world.boss.beams;
-      for (let i = 0; i < beams.length; i++) {
-        const bm = beams[i];
+    if (boss && boss.alive) {
+      for (let i = 0; i < boss.beams.length; i++) {
+        const bm = boss.beams[i];
         const cl = pointToSegmentClosest(player.x, player.y, bm.ax, bm.ay, bm.bx, bm.by);
         const bd = Math.sqrt(cl.distSq);
-        if (bd < 76) {
+        if (bd < 80) {
           const away = normalizeVec(player.x - cl.x, player.y - cl.y);
           steerX += away.x * 3.8;
           steerY += away.y * 3.8;
-          if (bd < 34 && bm.active && player.canDash() && this.dashCooldownHold <= 0) {
+          if (bd < 36 && bm.active && player.canDash() && this.dashCooldownHold <= 0) {
             wantDash = true;
             this.dashCooldownHold = 0.5;
           }
@@ -125,7 +117,6 @@ export class AttractDemoPilot {
       }
     }
 
-    // 4. Aggressive Tether Severing: if dash ready and live plasma tether exists, line up and snap it!
     const tethers = world.squadrons.tethers;
     let severTarget = null;
     if (player.canDash() && this.dashCooldownHold <= 0 && tethers.length > 0) {
@@ -153,7 +144,6 @@ export class AttractDemoPilot {
       }
     }
 
-    // 5. Enemy spacing & target acquisition for crisp aimed auto-bolts
     const enemies = world.squadrons.enemies;
     let bestTarget = null;
     let bestTargetScore = Infinity;
@@ -162,7 +152,7 @@ export class AttractDemoPilot {
       const e = enemies[i];
       if (!e.alive) continue;
       const d = dist(player.x, player.y, e.x, e.y);
-      if (d < 115) {
+      if (d < 120) {
         const away = normalizeVec(player.x - e.x, player.y - e.y);
         steerX += away.x * 2.1;
         steerY += away.y * 2.1;
@@ -174,23 +164,22 @@ export class AttractDemoPilot {
       }
     }
 
-    if (world.boss && world.boss.alive) {
-      const d = dist(player.x, player.y, world.boss.x, world.boss.y);
-      if (d < 175) {
-        const away = normalizeVec(player.x - world.boss.x, player.y - world.boss.y);
+    if (boss && boss.alive) {
+      const d = dist(player.x, player.y, boss.x, boss.y);
+      if (d < 210) {
+        const away = normalizeVec(player.x - boss.x, player.y - boss.y);
         steerX += away.x * 2.6;
         steerY += away.y * 2.6;
       }
-      const activePylon = world.boss.pylons.find((p) => p.alive);
-      bestTarget = activePylon || world.boss;
+      const activePylon = boss.pylons.find((p) => p.alive);
+      bestTarget = activePylon || boss;
     }
 
-    // Collect nearby gold score prisms
     const crystals = world.crystals;
     for (let i = 0; i < crystals.length; i++) {
       const c = crystals[i];
       const d = dist(player.x, player.y, c.x, c.y);
-      if (d < 165) {
+      if (d < 170) {
         const toward = normalizeVec(c.x - player.x, c.y - player.y);
         steerX += toward.x * 0.45;
         steerY += toward.y * 0.45;
@@ -202,8 +191,7 @@ export class AttractDemoPilot {
       this.aimY += (bestTarget.y - this.aimY) * clamp(dt * 12, 0, 1);
     }
 
-    // Trigger Overdrive Pulse during peak bullet pressure
-    if (player.overdrive >= SCORING_RULES.overdriveMax && (nearbyDangerBullets >= 5 || (world.boss && world.boss.alive))) {
+    if (player.overdrive >= SCORING_RULES.overdriveMax && (nearbyDangerBullets >= 5 || (boss && boss.alive))) {
       wantOverdrive = true;
     }
 

@@ -4,267 +4,266 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VOLT BREAKER // PRISM ARENA</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./styles/arcade-cabinet.css">
 </head>
 <body>
   <div id="cabinet-shell" class="cabinet-shell" data-mode="title">
-    <!-- Top Anodized Bezel Strip -->
-    <div class="bezel-hardware-strip bezel-top-strip" aria-hidden="true">
-      <div class="hardware-left">
-        <span class="rivet"></span>
-        <span class="serial-tag">SER.NO // VB-800-REV4</span>
-        <span class="spec-badge">60HZ VECTOR PHOSPHOR UNIT</span>
-      </div>
-      <div class="hardware-center">
-        <span class="cabinet-brand">VOLT BREAKER // PRISM ARENA</span>
-      </div>
-      <div class="hardware-right">
-        <span id="hud-fps-tag" class="interlock-tag">● INTERLOCK ENGAGED · 60 FPS</span>
-        <span class="rivet"></span>
-      </div>
-    </div>
-
-    <!-- Primary Arcade CRT Aperture -->
+    <!-- Primary Single-Screen Arcade Viewport -->
     <main id="crt-aperture" class="crt-aperture">
-      <!-- Top Arcade HUD Bar: Score, Graze Multiplier, High Score, Wave, Overdrive -->
+      <!-- Top Arcade HUD: Bold Score, Graze x8, High Score, Wave, Overdrive -->
       <header id="arcade-hud-top" class="hud-top" aria-label="Arcade Scoreboard">
         <section class="hud-cluster hud-score-cluster">
           <div class="score-block">
-            <span class="hud-micro-label">1UP SCORE</span>
+            <span class="hud-label">SCORE</span>
             <div class="score-readout">
               <span id="hud-score" class="score-digits">000,000</span>
-              <span class="score-unit">PTS</span>
             </div>
           </div>
           <div id="hud-graze-pill" class="graze-pill" data-tier="1">
-            <span class="graze-dot"></span>
-            <span class="graze-label">GRAZE</span>
-            <span id="hud-multiplier" class="graze-mult">x1</span>
-            <div id="hud-graze-ticks" class="graze-ticks" aria-hidden="true">
-              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <div class="graze-pill-top">
+              <span class="graze-label">GRAZE</span>
+              <span id="hud-multiplier" class="graze-mult">x1</span>
+            </div>
+            <div class="graze-bar-track" aria-hidden="true">
+              <div id="hud-graze-fill" class="graze-bar-fill"></div>
             </div>
           </div>
         </section>
 
         <section class="hud-cluster hud-wave-cluster">
           <div class="highscore-row">
-            <span class="hud-micro-label">HIGH SCORE</span>
+            <span class="hud-label-gold">HIGH SCORE</span>
             <span id="hud-highscore" class="highscore-digits">125,400</span>
+            <span id="hud-diff-tag" class="diff-hud-chip">ARCADE</span>
           </div>
           <div id="hud-wave-badge" class="wave-badge">
             <span class="wave-diamond">◆</span>
             <span id="hud-wave-text" class="wave-text">WAVE 01</span>
             <span class="wave-diamond">◆</span>
           </div>
-          <div id="hud-threat-sub" class="threat-sub">SUB-GRID THREAT: NOMINAL</div>
         </section>
 
         <section class="hud-cluster hud-overdrive-cluster">
           <div class="overdrive-header">
-            <span class="hud-micro-label">OVERDRIVE</span>
+            <span class="hud-label">OVERDRIVE</span>
             <span id="hud-overdrive-pct" class="overdrive-pct">0%</span>
             <span id="hud-overdrive-ready" class="overdrive-ready-chip">CHARGING</span>
           </div>
           <div id="hud-overdrive-bar" class="overdrive-segments" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-            <span></span><span></span><span></span><span></span><span></span><span></span>
-            <span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
           </div>
-          <div id="hud-overdrive-sub" class="overdrive-sub">GRAZE OR SEVER TETHERS TO CHARGE</div>
         </section>
       </header>
 
-      <!-- Boss Telemetry Bar (Visible on Boss Waves) -->
-      <div id="boss-hud-bar" class="boss-hud-bar hidden" aria-live="polite">
-        <div class="boss-hud-meta">
-          <span id="boss-hud-title" class="boss-hud-title">PRISM WARDEN // MK-I</span>
-          <span id="boss-hud-phase" class="boss-hud-phase">PHASE 1 / 3</span>
-        </div>
-        <div class="boss-hp-track">
-          <div id="boss-hp-fill" class="boss-hp-fill"></div>
-          <div class="boss-hp-notches"></div>
-        </div>
-      </div>
-
-      <!-- High-Contrast Vector Phosphor Playfield Canvas -->
+      <!-- High-Contrast Prism-Forged Playfield Stage -->
       <div id="arena-stage" class="arena-stage">
-        <canvas id="arcade-canvas" width="1248" height="632" aria-label="Volt Breaker Prism Arena Playfield"></canvas>
+        <canvas id="arcade-canvas" width="1264" height="656" aria-label="Volt Breaker Prism Arena Playfield"></canvas>
         <div class="crt-scanlines" aria-hidden="true"></div>
+
+        <!-- Bold Boss Telemetry Bar (Visible on Boss Waves) -->
+        <div id="boss-hud-bar" class="boss-hud-bar hidden" aria-live="polite">
+          <div class="boss-hud-meta">
+            <span id="boss-hud-title" class="boss-hud-title">BOSS // PRISM WARDEN</span>
+            <span id="boss-hud-phase" class="boss-hud-phase">PHASE 1 / 3</span>
+          </div>
+          <div class="boss-hp-track">
+            <div id="boss-hp-fill" class="boss-hp-fill"></div>
+            <div class="boss-hp-notches"></div>
+          </div>
+        </div>
 
         <!-- Wave Banner Announcement -->
         <div id="wave-callout" class="wave-callout hidden" aria-live="polite">
           <div id="wave-callout-kicker" class="wave-callout-kicker">SECTOR BREACH</div>
           <div id="wave-callout-title" class="wave-callout-title">WAVE 01</div>
-          <div id="wave-callout-sub" class="wave-callout-sub">SKITTER SWARM INBOUND</div>
+          <div id="wave-callout-sub" class="wave-callout-sub">SKIM BULLETS TO BUILD GRAZE</div>
+        </div>
+
+        <!-- Wave-1 10-Second Rule In-Game Onboarding Prompt (auto-fades once grazing!) -->
+        <div id="onboarding-hint" class="onboarding-hint hidden" aria-live="polite">
+          10-SECOND RULE: SKIM RED FIRE INSIDE YOUR GOLD RING TO STACK GRAZE x8
         </div>
 
         <!-- Hit-Freeze Forensic Death Callout Strip -->
         <div id="death-flash-banner" class="death-flash-banner hidden" aria-live="assertive">
-          <div class="death-flash-tag">HULL BREACH // HIT-STOP ANALYSIS</div>
-          <div id="death-flash-reason" class="death-flash-reason">STRUCK BY LANCE CHARGER RAIL</div>
+          <div id="death-flash-reason" class="death-flash-reason">HIT BY: PRISM LANCE VOLLEY</div>
           <div id="death-flash-tip" class="death-flash-tip">TIP: DASH [SPACE] PERPENDICULAR TO RED LOCK-ON LASER</div>
         </div>
 
-        <!-- Title / Insert Coin Overlay (Live Attract Demo Plays Behind) -->
+        <!-- Sleek Translucent Title Overlay (Bright Live Attract Battle Shines Around It) -->
         <section id="title-overlay" class="cabinet-overlay title-overlay" aria-label="Title Screen">
           <div class="title-panel">
             <div class="title-header-row">
               <div class="title-brand-block">
-                <div class="title-kicker">SINGLE-SCREEN VECTOR PHOSPHOR CABINET · ORIGINAL EDITION</div>
                 <h1 class="title-logo">
                   <span class="logo-volt">VOLT</span><span class="logo-breaker">BREAKER</span>
                 </h1>
-                <div class="title-subtitle">PRISM ARENA // SKIM BULLETS · SEVER TETHERS · DETONATE OVERDRIVE</div>
+                <div class="title-subtitle">PRISM ARENA · ORIGINAL SINGLE-SCREEN ARCADE</div>
               </div>
               <div class="insert-coin-badge">
                 <span class="coin-blink">INSERT COIN</span>
-                <span class="coin-sub">CREDIT 02 · FREE PLAY</span>
+                <span class="coin-sub">CREDIT 02</span>
               </div>
             </div>
 
-            <div class="title-grid">
-              <!-- 10-Second Rule Visual Guide -->
-              <div class="rule-card">
-                <div class="card-heading">10-SECOND COMBAT RULE</div>
-                <ul class="rule-list">
-                  <li>
-                    <span class="rule-glyph glyph-gold">◎</span>
-                    <div>
-                      <strong>GRAZE TO MULTIPLY (x1 → x8)</strong>
-                      <p>Skim enemy bullets inside your gold halo without hitting the 3px white core for +150 GRAZE & rapid Overdrive charge.</p>
-                    </div>
-                  </li>
-                  <li>
-                    <span class="rule-glyph glyph-amber">⚡</span>
-                    <div>
-                      <strong>PHASE-DASH & SEVER TETHERS</strong>
-                      <p>Press <kbd>SPACE</kbd> / <kbd>RMB</kbd> to dash through live 400kV plasma wires — snapping a tether blasts both anchor pylons for +800.</p>
-                    </div>
-                  </li>
-                  <li>
-                    <span class="rule-glyph glyph-cyan">✦</span>
-                    <div>
-                      <strong>CLOSE KILL x2 & OVERDRIVE PULSE</strong>
-                      <p>Eliminate foes point-blank for double score. Trigger <kbd>E</kbd> at 100% Overdrive to convert every enemy bullet into gold prisms!</p>
-                    </div>
-                  </li>
-                </ul>
-              </div>
-
-              <!-- High Score Cabinet Table -->
-              <div class="leaderboard-card">
-                <div class="card-heading">HALL OF OPERATORS // HIGH SCORES</div>
-                <ol id="title-highscore-list" class="highscore-table"></ol>
-                <div class="difficulty-row" role="group" aria-label="Cabinet Difficulty">
-                  <span class="diff-label">CABINET MODE:</span>
-                  <button type="button" class="diff-btn" data-diff="cadet">CADET</button>
-                  <button type="button" class="diff-btn active" data-diff="arcade">ARCADE</button>
-                  <button type="button" class="diff-btn" data-diff="overvolt">OVERVOLT</button>
+            <!-- Unified 10-Second Rule Hero Strip (Zero Tiny Print — Bold Even at 250px!) -->
+            <div class="one-rule-banner">
+              <div class="one-rule-headline">ONE RULE: SKIM RED FIRE WITH YOUR GOLD RING</div>
+              <div class="one-rule-steps">
+                <div class="rule-step">
+                  <span class="rule-glyph glyph-gold" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2.6" stroke-dasharray="4 3"/><circle cx="12" cy="12" r="3.2" fill="#ffffff"/></svg>
+                  </span>
+                  <strong>GRAZE ×8</strong>
+                </div>
+                <span class="rule-arrow" aria-hidden="true">→</span>
+                <div class="rule-step">
+                  <span class="rule-glyph glyph-amber" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><polygon points="13,2 5,13 11,13 10,22 19,10 13,10" fill="currentColor"/></svg>
+                  </span>
+                  <strong>CHARGE 100%</strong>
+                </div>
+                <span class="rule-arrow" aria-hidden="true">→</span>
+                <div class="rule-step">
+                  <span class="rule-glyph glyph-cyan" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><polygon points="12,2 15,9 22,12 15,15 12,22 9,15 2,12 9,9" fill="currentColor"/></svg>
+                  </span>
+                  <strong>PULSE [E]</strong>
                 </div>
               </div>
             </div>
 
-            <div class="title-cta-bar">
-              <button id="btn-start-game" type="button" class="actuator-btn actuator-primary">
-                <span class="btn-bracket">[</span> START GAME <span class="btn-key">ENTER / SPACE</span> <span class="btn-bracket">]</span>
-              </button>
-              <button id="btn-watch-demo" type="button" class="actuator-btn actuator-secondary">
-                WATCH LIVE ATTRACT DEMO
-              </button>
-              <div class="title-instant-hint">INSTANT 1-FRAME RESTART ANYTIME: <kbd>R</kbd></div>
+            <div class="title-bottom-grid">
+              <!-- Compact High Score Cabinet Board -->
+              <div class="leaderboard-card">
+                <div class="card-heading">HIGH SCORES</div>
+                <ol id="title-highscore-list" class="highscore-table"></ol>
+              </div>
+
+              <!-- Launch Controls & Difficulty -->
+              <div class="launch-card">
+                <div class="difficulty-row" role="group" aria-label="Cabinet Difficulty">
+                  <button type="button" class="diff-btn" data-diff="cadet">CADET</button>
+                  <button type="button" class="diff-btn active" data-diff="arcade">ARCADE</button>
+                  <button type="button" class="diff-btn" data-diff="overvolt">OVERVOLT</button>
+                </div>
+                <button id="btn-start-game" type="button" class="actuator-btn actuator-primary actuator-start">
+                  START GAME [ENTER]
+                </button>
+                <div class="launch-sub-row">
+                  <button id="btn-watch-demo" type="button" class="actuator-btn actuator-secondary">
+                    WATCH ATTRACT DEMO
+                  </button>
+                  <span class="instant-r-tag">1-FRAME RESTART: <kbd>R</kbd></span>
+                </div>
+              </div>
             </div>
+          </div>
+        </section>
+
+        <!-- Between-Wave Volt-Mod Draft Overlay (Playable 1/2/3 Buildcraft!) -->
+        <section id="mod-draft-overlay" class="cabinet-overlay mod-draft-overlay hidden" aria-label="Choose Volt Mod">
+          <div class="mod-draft-panel">
+            <div class="mod-draft-kicker">WAVE CLEARED · SELECT REACTOR AUGMENT [1 / 2 / 3]</div>
+            <h2 class="mod-draft-title">CHOOSE A VOLT MOD</h2>
+            <div id="mod-draft-cards" class="mod-draft-cards"></div>
           </div>
         </section>
 
         <!-- Pause Overlay -->
         <section id="pause-overlay" class="cabinet-overlay pause-overlay hidden" aria-label="Game Paused">
           <div class="pause-panel">
-            <div class="pause-kicker">CABINET INTERLOCK SUSPENDED</div>
-            <h2 class="pause-title">SYSTEM PAUSED</h2>
+            <h2 class="pause-title">PAUSED</h2>
             <div class="pause-actions">
               <button id="btn-resume-game" type="button" class="actuator-btn actuator-primary">RESUME [P / ESC]</button>
               <button id="btn-pause-restart" type="button" class="actuator-btn actuator-secondary">INSTANT RESTART [R]</button>
-              <button id="btn-pause-title" type="button" class="actuator-btn actuator-danger">RETURN TO TITLE</button>
+              <button id="btn-pause-title" type="button" class="actuator-btn actuator-danger">TITLE SCREEN</button>
             </div>
           </div>
         </section>
 
-        <!-- Game Over Overlay with Giant Final Score & Forensic Death Box -->
-        <section id="gameover-overlay" class="cabinet-overlay gameover-overlay hidden" aria-label="Game Over Summary">
+        <!-- Split-Stage Forensic Kill-Cam Game Over Overlay -->
+        <section id="gameover-overlay" class="cabinet-overlay gameover-overlay align-right hidden" aria-label="Game Over Summary">
+          <!-- Open Kill-Cam Viewfinder Frame over the Frozen Fatal Impact Side -->
+          <div class="killcam-frame" aria-hidden="true">
+            <span class="killcam-badge">● KILL-CAM · IMPACT FRAME</span>
+          </div>
+
+          <!-- High-Contrast Bold Arcade Game Over Debrief Card -->
           <div class="gameover-panel">
             <div class="gameover-header">
-              <div class="gameover-kicker">CIRCUIT TERMINATED // RUN DEBRIEF</div>
               <h2 class="gameover-title">GAME OVER</h2>
+              <span id="go-grade" class="grade-chip">RANK S</span>
             </div>
 
-            <div class="final-score-hero">
-              <div class="final-score-box">
+            <div class="final-score-box">
+              <div class="final-score-top">
                 <span class="final-score-label">FINAL SCORE</span>
-                <span id="go-final-score" class="final-score-value">000,000</span>
-                <span id="go-new-record" class="new-record-badge hidden">★ NEW CABINET HIGH SCORE ★</span>
+                <span id="go-new-record" class="new-record-badge hidden">★ NEW HIGH SCORE ★</span>
               </div>
-              <div class="final-meta-grid">
-                <div class="meta-cell">
-                  <span class="meta-label">HIGH SCORE</span>
-                  <span id="go-high-score" class="meta-val meta-gold">125,400</span>
-                </div>
-                <div class="meta-cell">
-                  <span class="meta-label">WAVE REACHED</span>
-                  <span id="go-wave-reached" class="meta-val meta-cyan">WAVE 08</span>
-                </div>
-                <div class="meta-cell">
-                  <span class="meta-label">MAX MULTIPLIER</span>
-                  <span id="go-max-mult" class="meta-val meta-gold">x8</span>
-                </div>
-                <div class="meta-cell">
-                  <span class="meta-label">RANK GRADE</span>
-                  <span id="go-grade" class="meta-val meta-emerald">S</span>
-                </div>
+              <span id="go-final-score" class="final-score-value">000,000</span>
+            </div>
+
+            <div class="final-meta-strip">
+              <div class="meta-cell">
+                <span class="meta-label">WAVE</span>
+                <span id="go-wave-reached" class="meta-val meta-cyan">WAVE 07</span>
+              </div>
+              <div class="meta-cell">
+                <span class="meta-label">HIGH SCORE</span>
+                <span id="go-high-score" class="meta-val meta-gold">138,450</span>
+              </div>
+              <div class="meta-cell">
+                <span class="meta-label">MAX GRAZE</span>
+                <span id="go-max-mult" class="meta-val meta-gold">x8</span>
               </div>
             </div>
 
-            <div class="gameover-columns">
-              <!-- Forensic Death Reason Box -->
-              <div class="death-report-box">
-                <div class="box-title-danger">▲ FATAL HIT REPORT</div>
-                <div id="go-death-cause" class="death-cause-headline">STRUCK BY PRISM WARDEN SWEEP BEAM</div>
-                <div id="go-death-detail" class="death-cause-detail">Wave 08 · Core breached at [712, 344] · 0.00s i-frame window</div>
-                <div id="go-death-tip" class="death-cause-tip">COUNTERPLAY: Dash across the beam axis during the dashed red lock-on phase to graze +450.</div>
-              </div>
-
-              <!-- Risk Bonus Breakdown -->
-              <div class="risk-breakdown-box">
-                <div class="box-title-gold">◆ RISK-REWARD BREAKDOWN</div>
-                <dl class="stat-dl">
-                  <div><dt>GRAZE CHAIN BONUS</dt><dd id="go-stat-graze">0</dd></div>
-                  <div><dt>POINT-BLANK KILLS (2x)</dt><dd id="go-stat-close">0</dd></div>
-                  <div><dt>TETHER SNAPS (+800)</dt><dd id="go-stat-tether">0</dd></div>
-                  <div><dt>BULLETS CONVERTED</dt><dd id="go-stat-convert">0</dd></div>
-                  <div><dt>HOSTILES DESTROYED</dt><dd id="go-stat-kills">0</dd></div>
-                </dl>
-              </div>
+            <!-- Unambiguous Fatal Cause Strip -->
+            <div class="death-report-box">
+              <div id="go-death-cause" class="death-cause-headline">HIT BY: PRISM LANCE VOLLEY — WAVE 07</div>
+              <div id="go-death-tip" class="death-cause-tip">COUNTERPLAY: Dash [SPACE] perpendicular to the red lock-on rail.</div>
             </div>
 
-            <!-- High Score Initials Entry -->
+            <!-- Crisp Risk / Graze Bonus Breakdown -->
+            <div class="risk-breakdown-box">
+              <dl class="stat-dl">
+                <div><dt>GRAZE BONUS</dt><dd id="go-stat-graze" class="dd-gold">+62,400 (86x)</dd></div>
+                <div><dt>CLOSE KILLS (2x)</dt><dd id="go-stat-close">19</dd></div>
+                <div><dt>TETHER SNAPS · CONVERTED</dt><dd id="go-stat-tether">7 · 114</dd></div>
+              </dl>
+            </div>
+
+            <!-- Earned Arcade Medals Row -->
+            <div id="go-medals-row" class="medals-row"></div>
+
+            <!-- Compact Initials Save Row -->
             <div id="go-initials-row" class="initials-row">
-              <label for="go-initials-input" class="initials-label">OPERATOR INITIALS:</label>
+              <label for="go-initials-input" class="initials-label">INITIALS</label>
               <input id="go-initials-input" type="text" maxlength="3" value="VLT" autocomplete="off" spellcheck="false" aria-label="Three-letter operator initials">
-              <button id="btn-save-initials" type="button" class="actuator-btn actuator-small">SAVE SCORE</button>
-              <span id="go-initials-saved" class="initials-saved hidden">RECORDED IN HALL OF OPERATORS</span>
+              <button id="btn-save-initials" type="button" class="actuator-btn actuator-small">SAVE</button>
+              <span id="go-initials-saved" class="initials-saved hidden">SAVED!</span>
             </div>
 
+            <!-- Bold Instant Restart & Credit Continue CTA -->
             <div class="gameover-cta-bar">
               <button id="btn-restart-now" type="button" class="actuator-btn actuator-primary actuator-giant">
-                PLAY AGAIN [R] · INSTANT RESTART
+                RESTART [R]
+              </button>
+              <button id="btn-continue-credit" type="button" class="actuator-btn actuator-gold">
+                CONTINUE [C]
               </button>
               <button id="btn-go-title" type="button" class="actuator-btn actuator-secondary">
-                TITLE / HIGH SCORES
+                TITLE
               </button>
             </div>
           </div>
         </section>
       </div>
 
-      <!-- Bottom Arcade Corner HUD Bar: Lives, Credits, Keycap Legend, Audio Toggle -->
+      <!-- Bottom Arcade Corner HUD: Bold Lives Icons, Credits, Dash, Crisp Controls -->
       <footer id="arcade-hud-bottom" class="hud-bottom" aria-label="Arcade Status and Controls">
         <div class="hud-corner-left">
           <div class="lives-group">
@@ -274,51 +273,31 @@
           </div>
           <div class="corner-divider" aria-hidden="true"></div>
           <div class="credits-group">
-            <div class="credits-line">
-              <span class="credits-label">CREDITS</span>
-              <span id="hud-credits" class="credits-value">02</span>
-              <span class="credits-dot">●</span>
-            </div>
-            <div class="credits-sub">FREE PLAY ENABLED</div>
+            <span class="credits-label">CONTINUES</span>
+            <span id="hud-credits" class="credits-value">02</span>
           </div>
           <div class="corner-divider" aria-hidden="true"></div>
           <div class="dash-group">
-            <span class="corner-label">PHASE DASH</span>
+            <span class="corner-label-dim">DASH</span>
             <div class="dash-bar-track">
               <div id="hud-dash-fill" class="dash-bar-fill"></div>
             </div>
           </div>
+          <div id="hud-active-mods" class="active-mods-strip"></div>
         </div>
 
         <div class="hud-corner-right">
           <div class="keycap-legend">
-            <span class="key-item"><kbd>WASD</kbd> MOVE</span>
-            <span class="key-item"><kbd>MOUSE</kbd> AIM</span>
             <span class="key-item"><kbd>SPACE</kbd> DASH</span>
             <span id="hud-pulse-keycap" class="key-item key-pulse"><kbd>E</kbd> PULSE</span>
-            <span class="key-item"><kbd>R</kbd> RESTART</span>
+            <span class="key-item key-restart"><kbd>R</kbd> RESTART</span>
           </div>
           <button id="btn-mute-audio" type="button" class="audio-toggle-btn" title="Toggle Chiptune Synth [M]">
-            SFX: ON [M]
+            AUDIO [M]
           </button>
         </div>
       </footer>
     </main>
-
-    <!-- Bottom Anodized Bezel Strip -->
-    <div class="bezel-hardware-strip bezel-bottom-strip" aria-hidden="true">
-      <div class="hardware-left">
-        <span class="rivet"></span>
-        <span class="serial-tag">PRISM CAPACITOR CHASSIS // 1280×800 NATIVE</span>
-      </div>
-      <div class="hardware-center">
-        <span id="hud-risk-ticker" class="risk-ticker">GRAZE RING ACTIVE · SKIM FIRE TO MULTIPLY SCORE UP TO x8</span>
-      </div>
-      <div class="hardware-right">
-        <span class="coin-slot-tag">COIN SLOT 25¢</span>
-        <span class="rivet"></span>
-      </div>
-    </div>
   </div>
 
   <script type="module" src="./main-arcade.js"></script>

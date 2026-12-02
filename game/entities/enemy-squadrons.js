@@ -12,7 +12,58 @@ import {
   rayIntersectsArena,
   wrapAngle,
 } from '../core/arena-physics-and-rng.js';
-import { ENEMY_ARCHETYPES, getFormationPositions } from '../config/waves-and-scoring.js';
+import { getFormationPositions } from '../config/arcade-rules-and-waves.js';
+
+export const ENEMY_ARCHETYPES = Object.freeze({
+  skitter: {
+    id: 'skitter', name: 'SKITTER DRONE', role: 'Swarm Flanker', shape: 'wedge',
+    radius: 18, hp: 16, speed: 175, score: 220,
+    primaryColor: '#ff6b35', accentColor: '#ffd166', innerColor: '#5c2208',
+    fireInterval: 2.3, telegraphDuration: 0.42, bulletSpeed: 290, crystalCount: 2,
+    attackName: 'SKITTER DART BOLT', collisionName: 'SKITTER DRONE RAM',
+    deathTip: 'Keep moving laterally and skim Skitter bolts inside your gold Graze Ring.',
+  },
+  charger: {
+    id: 'charger', name: 'LANCE CHARGER', role: 'Rail Sniper', shape: 'spear',
+    radius: 21, hp: 26, speed: 135, dashSpeed: 760, score: 400,
+    primaryColor: '#ff2442', accentColor: '#ffd166', innerColor: '#5e0e29',
+    lockInterval: 2.9, telegraphDuration: 0.72, chargeDuration: 0.56, crystalCount: 3,
+    attackName: 'PRISM LANCE VOLLEY', collisionName: 'LANCE CHARGER IMPALE',
+    deathTip: 'Wait for the dashed crimson rail to flash white, then Phase-Dash [SPACE] perpendicular to bank +220 GRAZE!',
+  },
+  weaver: {
+    id: 'weaver', name: 'TETHER WEAVER', role: 'High-Voltage Pylon', shape: 'pylon',
+    radius: 22, hp: 34, speed: 78, score: 480,
+    primaryColor: '#ffd166', accentColor: '#fff4bd', innerColor: '#5c3906',
+    tetherChargeSec: 0.85, tetherMaxRange: 440, crystalCount: 4,
+    attackName: '400kV PLASMA TETHER WIRE', collisionName: 'TETHER WEAVER PYLON COLLISION',
+    deathTip: 'Phase-Dash [SPACE] through the gold plasma wire to SNAP it and shock both pylons for +800!',
+  },
+  turret: {
+    id: 'turret', name: 'PRISM TURRET', role: 'Tri-Vector Battery', shape: 'hex',
+    radius: 25, hp: 46, speed: 44, score: 540,
+    primaryColor: '#ff4d2e', accentColor: '#ffd166', innerColor: '#59160f',
+    fireInterval: 2.55, telegraphDuration: 0.68, bulletSpeed: 270, volleyCount: 3, spreadAngle: 0.34, crystalCount: 4,
+    attackName: 'PRISM TRI-SPREAD VOLLEY', collisionName: 'PRISM TURRET HULL',
+    deathTip: 'Skim the outer lanes of its 3-way volley to stack Graze, then move in for a Close Kill 2x.',
+  },
+  mine: {
+    id: 'mine', name: 'NOVA MINE', role: 'Radial Capacitor', shape: 'star',
+    radius: 22, hp: 30, speed: 68, score: 420,
+    primaryColor: '#ff2442', accentColor: '#ffd166', innerColor: '#541126',
+    detonateRange: 175, telegraphDuration: 0.82, burstCount: 8, bulletSpeed: 255, crystalCount: 3,
+    attackName: 'NOVA MINE 8-WAY BURST', collisionName: 'NOVA MINE DETONATION',
+    deathTip: 'Step outside the scarlet blast ring or trigger Overdrive [E] to convert all 8 orbs into gold crystals.',
+  },
+  splitter: {
+    id: 'splitter', name: 'AEGIS SPLITTER', role: 'Directional Shield', shape: 'rhombus',
+    radius: 23, hp: 54, speed: 102, score: 620,
+    primaryColor: '#d96b38', accentColor: '#2ef2a8', innerColor: '#4a2417',
+    shieldArcRad: 1.45, fireInterval: 2.2, telegraphDuration: 0.55, bulletSpeed: 315, crystalCount: 5,
+    attackName: 'AEGIS DEFLECTOR PLASMA', collisionName: 'AEGIS SPLITTER RAM',
+    deathTip: 'Its emerald shield reflects frontal fire — Phase-Dash behind its flank for a 2x Close Kill!',
+  },
+});
 
 let nextEntityId = 1;
 
